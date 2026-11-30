@@ -299,9 +299,12 @@ jobs:
   - `unity-graphics` - Set to `true` when the runner has a graphics device, so tests in the `Graphics` category run (default: `false`)
   - `unity-test-retries` - Times to run a Unity test mode again when tests fail (default: `0`)
   - `unity-test-timeout` - Seconds each Unity test run may take (default: `3600`)
+  - `unity-plugin-projects` - Space-separated .NET project files built into the Unity project's `Assets/Plugins` before the tests, so a package's Unity tests use the core source in the pull request (sets up .NET from `global-json-file`)
+  - `unity-cache` - Cache the installed Unity editor on GitHub-hosted runners (default: `false`)
   - `global-json-file` - Path to global.json
 - Secrets:
   - `unity-email`, `unity-password`, `unity-license-key` - Unity license for the Unity tests, returned when they end
+- The Unity tests are skipped for pull requests from forks, which get no secrets.
 
 **project-format.yml** - Format game project code
 

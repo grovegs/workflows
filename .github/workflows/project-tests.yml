@@ -53,6 +53,16 @@ on:
                 required: false
                 type: number
                 default: 3600
+            unity-plugin-projects:
+                description: Space-separated .NET project files built into the Unity project's Assets/Plugins folder before the tests, so the tests use the source in the pull request
+                required: false
+                type: string
+                default: ""
+            unity-cache:
+                description: Cache the installed Unity editor on GitHub-hosted runners
+                required: false
+                type: boolean
+                default: false
         secrets:
             unity-email:
                 description: The Unity account email address
@@ -162,7 +172,7 @@ jobs:
 
     test-unity:
         name: Test Unity
-        if: inputs.unity-project != ''
+        if: inputs.unity-project != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         runs-on: ${{ inputs.runs-on }}
 
         steps:
@@ -212,11 +222,29 @@ jobs:
                       echo "GIT_CONFIG_VALUE_0=https://github.com/${GITHUB_REPOSITORY_OWNER}/"
                   } >> "${GITHUB_ENV}"
 
+            - name: 🔧 Setup .NET
+              if: inputs.unity-plugin-projects != ''
+              uses: grovegs/actions/.github/actions/setup-dotnet@v1.12.1
+              with:
+                  global-json-file: ${{ inputs.global-json-file }}
+
+            - name: 🔨 Build Unity Plugins
+              if: inputs.unity-plugin-projects != ''
+              shell: bash
+              env:
+                  PLUGIN_PROJECTS: ${{ inputs.unity-plugin-projects }}
+                  PLUGINS_PATH: ${{ inputs.unity-project }}/Assets/Plugins
+              run: |
+                  for project in ${PLUGIN_PROJECTS}; do
+                      dotnet build "${project}" --configuration Release --framework netstandard2.1 --output "${PLUGINS_PATH}"
+                  done
+
             - name: 🎮 Setup Unity
               uses: grovegs/actions/.github/actions/setup-unity@v1.12.1
               with:
                   project: ${{ inputs.unity-project }}
                   unity-path: ${{ inputs.unity-path }}
+                  cache: ${{ inputs.unity-cache }}
 
             - name: 🧪 Test Unity Project
               uses: grovegs/actions/.github/actions/test-unity@v1.12.1
