@@ -247,7 +247,7 @@ jobs:
                   cache: ${{ inputs.unity-cache }}
 
             - name: 🧪 Test Unity Project
-              uses: grovegs/actions/.github/actions/test-unity@v1.12.1
+              uses: grovegs/actions/.github/actions/test-unity@fix/test-unity-activate-license-first
               with:
                   project: ${{ inputs.unity-project }}
                   unity-path: ${{ inputs.unity-path }}
