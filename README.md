@@ -299,7 +299,6 @@ jobs:
   - `unity-graphics` - Set to `true` when the runner has a graphics device, so tests in the `Graphics` category run (default: `false`)
   - `unity-test-retries` - Times to run a Unity test mode again when tests fail (default: `0`)
   - `unity-test-timeout` - Seconds each Unity test run may take (default: `3600`)
-  - `unity-plugin-projects` - Space-separated .NET project files built into the Unity project's `Assets/Plugins` before the tests, so a package's Unity tests use the core source in the pull request (sets up .NET from `global-json-file`)
   - `unity-cache` - Cache the installed Unity editor on GitHub-hosted runners (default: `false`)
   - `global-json-file` - Path to global.json
 - Secrets:
@@ -341,8 +340,19 @@ jobs:
 **package-tests.yml** - Run tests for packages
 
 - Inputs:
-  - `dotnet-project` - Path to .NET test project
+  - `dotnet-project` - Path to the package's .NET project, built into the Unity project's `Assets/Plugins` before the Unity tests so they use the source in the pull request
+  - `dotnet-test-project` - Path to the .NET test project
+  - `unity-project` - Path to the Unity project that runs the package's Unity tests, such as `sandbox/UnityApplication`
+  - `unity-runs-on` - Runner for the Unity tests (default: `macos-latest`)
+  - `unity-path` - Directory of pre-installed Unity editors on a self-hosted runner
+  - `unity-test-modes` - Unity test platforms to run (default: `EditMode`)
+  - `unity-test-timeout` - Seconds each Unity test run may take (default: `3600`)
   - `global-json-file` - Path to global.json
+- Secrets:
+  - `unity-email`, `unity-password` - Unity account that activates the license for the Unity tests and returns it when they end
+  - `unity-license-key` - Serial for a Plus or Pro license; leave empty for a Personal license
+  - `client-id`, `app-private-key` - GitHub App that reads private git packages
+- The Unity tests are skipped for pull requests from forks, which get no secrets.
 
 **package-format.yml** - Format package code
 

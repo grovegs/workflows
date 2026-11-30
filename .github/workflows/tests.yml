@@ -18,7 +18,7 @@ jobs:
         name: Test Package Tests
         uses: ./.github/workflows/package-tests.yml
         with:
-            dotnet-project: sandbox/ConsoleApplication
+            dotnet-test-project: sandbox/ConsoleApplication
             global-json-file: sandbox/ConsoleApplication/global.json
 
     test-godot-tests:

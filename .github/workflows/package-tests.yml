@@ -4,20 +4,66 @@ on:
     workflow_call:
         inputs:
             runs-on:
-                description: The type of runner to use (ubuntu-latest, macos-latest, or self-hosted label)
+                description: The type of runner to use for the .NET tests (ubuntu-latest, macos-latest, or self-hosted label)
                 required: false
                 type: string
                 default: "ubuntu-latest"
             dotnet-project:
+                description: Path to the package's .NET project such as "src/Core", built into the Unity project's Assets/Plugins before the Unity tests
+                required: false
+                type: string
+                default: ""
+            dotnet-test-project:
                 description: Path to the .NET test project to test such as "tests/Core.Tests"
                 required: false
                 type: string
                 default: ""
+            unity-project:
+                description: Path to the Unity project that runs the package's Unity tests such as "sandbox/UnityApplication"
+                required: false
+                type: string
+                default: ""
+            unity-runs-on:
+                description: The type of runner to use for the Unity tests
+                required: false
+                type: string
+                default: "macos-latest"
+            unity-path:
+                description: Directory of pre-installed Unity editors on a self-hosted runner
+                required: false
+                type: string
+                default: ""
+            unity-test-modes:
+                description: Comma-separated Unity test platforms to run
+                required: false
+                type: string
+                default: "EditMode"
+            unity-test-timeout:
+                description: Maximum number of seconds each Unity test run may take
+                required: false
+                type: number
+                default: 3600
             global-json-file:
                 description: The relative path to the global.json file to extract .NET version
                 required: false
                 type: string
                 default: ""
+        secrets:
+            unity-email:
+                description: Unity account email
+                required: false
+            unity-password:
+                description: Unity account password
+                required: false
+            unity-license-key:
+                description: Unity serial for a Plus or Pro license; empty for a Personal license
+                required: false
+            client-id:
+                description: GitHub App client ID used to read private git packages
+                required: false
+            app-private-key:
+                description: GitHub App private key used to read private git packages
+                required: false
 
 env:
     GITHUB_TOKEN: ${{ github.token }}
@@ -25,7 +71,7 @@ env:
 jobs:
     test-dotnet:
         name: Test .NET
-        if: inputs.dotnet-project != ''
+        if: inputs.dotnet-test-project != ''
         runs-on: ${{ inputs.runs-on }}
 
         steps:
@@ -40,5 +86,89 @@ jobs:
             - name: 🧪 Test .NET Project
               uses: grovegs/actions/.github/actions/test-dotnet@v1.12.1
               with:
-                  project: ${{ inputs.dotnet-project }}
+                  project: ${{ inputs.dotnet-test-project }}
                   configuration: Release
+
+    test-unity:
+        name: Test Unity
+        if: inputs.unity-project != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        runs-on: ${{ inputs.unity-runs-on }}
+
+        steps:
+            - name: 📂 Checkout Code
+              uses: actions/checkout@v7
+              with:
+                  lfs: false
+
+            - name: 🔑 Hash Git LFS Files
+              id: lfs-files
+              shell: bash
+              run: echo "hash=$(git lfs ls-files --long | cut -d ' ' -f1 | sort | git hash-object --stdin)" >> "${GITHUB_OUTPUT}"
+
+            - name: 💾 Cache Git LFS Files
+              if: runner.environment == 'github-hosted'
+              uses: actions/cache@v6
+              with:
+                  path: .git/lfs
+                  key: lfs-${{ runner.os }}-${{ steps.lfs-files.outputs.hash }}
+                  restore-keys: lfs-${{ runner.os }}-
+
+            - name: 📦 Pull Git LFS Files
+              shell: bash
+              run: |
+                  git lfs install --local
+                  git lfs pull
+
+            - name: 🔑 Generate Package Token
+              id: package-token
+              uses: actions/create-github-app-token@v3
+              continue-on-error: true
+              with:
+                  client-id: ${{ secrets.client-id }}
+                  private-key: ${{ secrets.app-private-key }}
+                  owner: ${{ github.repository_owner }}
+                  permission-contents: read
+
+            - name: 🔐 Authorize Private Git Packages
+              if: steps.package-token.outputs.token != ''
+              shell: bash
+              env:
+                  PACKAGE_TOKEN: ${{ steps.package-token.outputs.token }}
+              run: |
+                  {
+                      echo "GIT_CONFIG_COUNT=1"
+                      echo "GIT_CONFIG_KEY_0=url.https://x-access-token:${PACKAGE_TOKEN}@github.com/${GITHUB_REPOSITORY_OWNER}/.insteadOf"
+                      echo "GIT_CONFIG_VALUE_0=https://github.com/${GITHUB_REPOSITORY_OWNER}/"
+                  } >> "${GITHUB_ENV}"
+
+            - name: 🔧 Setup .NET
+              if: inputs.dotnet-project != ''
+              uses: grovegs/actions/.github/actions/setup-dotnet@v1.12.1
+              with:
+                  global-json-file: ${{ inputs.global-json-file }}
+
+            - name: 🔨 Build .NET Project Into Unity
+              if: inputs.dotnet-project != ''
+              shell: bash
+              env:
+                  DOTNET_PROJECT: ${{ inputs.dotnet-project }}
+                  PLUGINS_PATH: ${{ inputs.unity-project }}/Assets/Plugins
+              run: dotnet build "${DOTNET_PROJECT}" --configuration Release --framework netstandard2.1 --output "${PLUGINS_PATH}"
+
+            - name: 🎮 Setup Unity
+              uses: grovegs/actions/.github/actions/setup-unity@v1.12.1
+              with:
+                  project: ${{ inputs.unity-project }}
+                  unity-path: ${{ inputs.unity-path }}
+                  cache: true
+
+            - name: 🧪 Test Unity Project
+              uses: grovegs/actions/.github/actions/test-unity@fix/test-unity-activate-license-first
+              with:
+                  project: ${{ inputs.unity-project }}
+                  unity-path: ${{ inputs.unity-path }}
+                  test-modes: ${{ inputs.unity-test-modes }}
+                  timeout: ${{ inputs.unity-test-timeout }}
+                  unity-email: ${{ secrets.unity-email }}
+                  unity-password: ${{ secrets.unity-password }}
+                  unity-license-key: ${{ secrets.unity-license-key }}
