@@ -1,0 +1,175 @@
+name: ✅ Check Project
+
+on:
+    workflow_call:
+        inputs:
+            runs-on:
+                description: The type of runner for the format checks (ubuntu-latest, macos-latest, or self-hosted label)
+                required: false
+                type: string
+                default: "ubuntu-latest"
+            tests-runs-on:
+                description: The type of runner for the .NET, Godot and Unity tests. Empty uses runs-on
+                required: false
+                type: string
+                default: ""
+            files:
+                description: File patterns to format using Prettier such as **/*.{yml,yaml,json,md,sh}
+                required: false
+                type: string
+                default: ""
+            dotnet-project:
+                description: Path to the .NET project to format such as "src/Core"
+                required: false
+                type: string
+                default: ""
+            dotnet-test-project:
+                description: Path to the .NET test project containing the .csproj file such as "tests/Game.Tests"
+                required: false
+                type: string
+                default: ""
+            global-json-file:
+                description: The relative path to the global.json file to extract .NET and Godot version
+                required: false
+                type: string
+                default: ""
+            agent-skills:
+                description: Directory to search for agent skills such as .claude/skills, or the repository root to cover package skills too
+                required: false
+                type: string
+                default: ""
+            godot-project:
+                description: Path to the Godot project containing the project.godot file such as "projects/Game"
+                required: false
+                type: string
+                default: ""
+            unity-project:
+                description: Path to the Unity project containing the ProjectSettings folder such as "projects/UnityGame"
+                required: false
+                type: string
+                default: ""
+            unity-path:
+                description: Custom directory for Unity installations (default /Applications/Unity on macOS, $HOME on Linux)
+                required: false
+                type: string
+                default: ""
+            unity-test-modes:
+                description: Comma-separated list of Unity test platforms to run. Supported values are EditMode and PlayMode.
+                required: false
+                type: string
+                default: "EditMode,PlayMode"
+            unity-graphics:
+                description: Set to true when the runner has a graphics device, so that Unity tests in the Graphics category run
+                required: false
+                type: boolean
+                default: false
+            unity-test-retries:
+                description: Number of times to run a Unity test mode again when tests in it fail
+                required: false
+                type: number
+                default: 0
+            unity-test-timeout:
+                description: Maximum number of seconds each Unity test run may take
+                required: false
+                type: number
+                default: 3600
+            test-paths:
+                description: File patterns, one per line, such as src/**. On a pull request the tests run only when a changed file matches one. Empty runs the tests on every pull request
+                required: false
+                type: string
+                default: ""
+        secrets:
+            unity-email:
+                description: The Unity account email address
+                required: false
+            unity-password:
+                description: The Unity account password
+                required: false
+            unity-license-key:
+                description: The Unity license serial key, returned when the tests end
+                required: false
+            client-id:
+                description: GitHub App client ID for generating a token that reads the owner's private Git packages
+                required: false
+            app-private-key:
+                description: GitHub App private key for generating a token that reads the owner's private Git packages
+                required: false
+
+jobs:
+    find-changes:
+        name: Find Changes
+        runs-on: ${{ inputs.runs-on }}
+        outputs:
+            tests: ${{ steps.changes.outputs.tests }}
+
+        steps:
+            - name: 📂 Checkout Code
+              if: github.event_name == 'pull_request' && inputs.test-paths != ''
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 2
+                  lfs: false
+
+            - name: 🔎 Find Changes
+              id: changes
+              shell: bash
+              env:
+                  EVENT_NAME: ${{ github.event_name }}
+                  TEST_PATHS: ${{ inputs.test-paths }}
+              run: |
+                  set -euo pipefail
+
+                  if [ "${EVENT_NAME}" != "pull_request" ] || [ -z "${TEST_PATHS}" ]; then
+                      echo "tests=true" >> "${GITHUB_OUTPUT}"
+                      exit 0
+                  fi
+
+                  TESTS=false
+
+                  while IFS= read -r file; do
+                      while IFS= read -r pattern; do
+                          if [ -z "${pattern}" ]; then
+                              continue
+                          fi
+
+                          # shellcheck disable=SC2254
+                          case "${file}" in
+                              ${pattern}) TESTS=true ;;
+                          esac
+                      done <<< "${TEST_PATHS}"
+                  done < <(git diff --name-only HEAD^1 HEAD)
+
+                  echo "tests=${TESTS}" >> "${GITHUB_OUTPUT}"
+
+    format:
+        name: Format
+        uses: ./.github/workflows/project-format.yml
+        with:
+            runs-on: ${{ inputs.runs-on }}
+            files: ${{ inputs.files }}
+            dotnet-project: ${{ inputs.dotnet-project }}
+            global-json-file: ${{ inputs.global-json-file }}
+            agent-skills: ${{ inputs.agent-skills }}
+
+    test:
+        name: Test
+        needs: find-changes
+        if: needs.find-changes.outputs.tests == 'true' && (inputs.dotnet-test-project != '' || inputs.godot-project != '' || inputs.unity-project != '')
+        uses: ./.github/workflows/project-tests.yml
+        with:
+            runs-on: ${{ inputs.tests-runs-on || inputs.runs-on }}
+            dotnet-project: ${{ inputs.dotnet-test-project }}
+            global-json-file: ${{ inputs.global-json-file }}
+            godot-project: ${{ inputs.godot-project }}
+            unity-project: ${{ inputs.unity-project }}
+            unity-path: ${{ inputs.unity-path }}
+            unity-test-modes: ${{ inputs.unity-test-modes }}
+            unity-graphics: ${{ inputs.unity-graphics }}
+            unity-test-retries: ${{ inputs.unity-test-retries }}
+            unity-test-timeout: ${{ inputs.unity-test-timeout }}
+        secrets:
+            unity-email: ${{ secrets.unity-email }}
+            unity-password: ${{ secrets.unity-password }}
+            unity-license-key: ${{ secrets.unity-license-key }}
+            client-id: ${{ secrets.client-id }}
+            app-private-key: ${{ secrets.app-private-key }}

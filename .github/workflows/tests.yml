@@ -43,6 +43,29 @@ jobs:
             dotnet-project: sandbox/ConsoleApplication
             global-json-file: sandbox/ConsoleApplication/global.json
 
+    test-package-checks:
+        name: Test Package Checks
+        uses: ./.github/workflows/package-checks.yml
+        with:
+            dotnet-project: sandbox/ConsoleApplication
+            dotnet-test-project: sandbox/ConsoleApplication
+            global-json-file: sandbox/ConsoleApplication/global.json
+            unity-package: sandbox/UnityApplication/Packages/com.test.package
+            test-paths: |
+                sandbox/**
+                .github/workflows/**
+
+    test-project-checks:
+        name: Test Project Checks
+        uses: ./.github/workflows/project-checks.yml
+        with:
+            dotnet-project: sandbox/ConsoleApplication
+            godot-project: sandbox/GodotApplication
+            global-json-file: sandbox/GodotApplication/global.json
+            test-paths: |
+                sandbox/**
+                .github/workflows/**
+
     test-package-release:
         name: Test Package Release
         uses: ./.github/workflows/package-release.yml
