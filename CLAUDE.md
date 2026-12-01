@@ -30,6 +30,7 @@ Unified workflows for both Godot and Unity game projects:
 - **Release**: `project-release.yml` - Builds Android/iOS releases, publishes to Firebase/GitHub/TestFlight
 - **Testing**: `project-tests.yml` - Runs .NET unit tests and engine-specific tests
 - **Formatting**: `project-format.yml` - Formats C# code and project files
+- **Checks**: `project-checks.yml` - Calls the format and test workflows from one caller
 
 Each workflow handles a single project; use a matrix in the caller for several:
 
@@ -48,6 +49,7 @@ Key requirements:
 - **Release**: `package-release.yml` - Builds .NET, Godot and Unity packages, publishes to GitHub Packages, nuget.org and GitHub releases
 - **Testing**: `package-tests.yml` - Runs .NET unit tests
 - **Formatting**: `package-format.yml` - Formats C# code for .NET and Godot projects
+- **Checks**: `package-checks.yml` - Calls the format and test workflows from one caller
 
 Each workflow handles a single package:
 

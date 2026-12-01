@@ -311,6 +311,18 @@ jobs:
   - `global-json-file` - Path to global.json
   - `agent-skills` - Directory to check for agent skills with a front matter that does not load, such as `.claude/skills`
 
+**project-checks.yml** - Format checks and tests for a game project in one call
+
+- Calls `project-format.yml` and `project-tests.yml`, so a repository needs one caller with one trigger for both
+- Inputs:
+  - `files`, `dotnet-project`, `agent-skills` - Passed to `project-format.yml`
+  - `dotnet-test-project`, `godot-project`, `unity-project` and the `unity-*` options - Passed to `project-tests.yml`. Tests only run for the ones that are given
+  - `global-json-file` - Path to global.json
+  - `runs-on` - Runner for the format checks
+  - `tests-runs-on` - Runner for the tests. Empty uses `runs-on`
+  - `test-paths` - File patterns, one per line, such as `src/**`. On a pull request the tests run only when a changed file matches one. Format checks always run
+- Secrets: the same as `project-tests.yml`
+
 ### Package Workflows
 
 **package-release.yml** - Build and publish packages
@@ -349,6 +361,39 @@ jobs:
   - `global-json-file` - Path to global.json
   - `unity-package` - Path to a Unity package to check for missing and orphaned `.meta` files. Unity ignores files without a `.meta` in git packages
 - Agent skills are always checked: every `SKILL.md` in the repository must have a front matter that loads. A repository without skills passes
+
+**package-checks.yml** - Format checks and tests for a package in one call
+
+- Calls `package-format.yml`, `package-tests.yml` and `project-tests.yml`, so a repository needs one caller with one trigger for all of them
+- Inputs:
+  - `files`, `dotnet-project`, `unity-package` - Passed to `package-format.yml`
+  - `dotnet-test-project` - .NET test project, passed to `package-tests.yml`
+  - `godot-project`, `unity-project` and the `unity-*` options - Sandbox project that runs the engine tests, passed to `project-tests.yml`. Leave them out for a package that has none, such as a public package that must not use a Unity license
+  - `global-json-file` - Path to global.json
+  - `runs-on` - Runner for the format checks and the .NET tests
+  - `tests-runs-on` - Runner for the Godot and Unity tests. Empty uses `runs-on`
+  - `test-paths` - File patterns, one per line, such as `src/**`. On a pull request the tests run only when a changed file matches one. Format checks always run
+- Secrets: the same as `project-tests.yml`, only needed for Unity tests
+
+```yaml
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  checks:
+    uses: grovegs/workflows/.github/workflows/package-checks.yml@v1
+    with:
+      files: "**/*.{json,md}"
+      dotnet-project: .
+      dotnet-test-project: tests/MyPackage.Tests
+      global-json-file: global.json
+      test-paths: |
+        src/**
+        tests/**
+```
 
 ---
 
