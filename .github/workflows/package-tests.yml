@@ -8,8 +8,8 @@ on:
                 required: false
                 type: string
                 default: "ubuntu-latest"
-            dotnet-project:
-                description: Path to the .NET test project to test such as "tests/Core.Tests"
+            dotnet-test-project:
+                description: Path to the .NET test project to test such as "tests/Core.Tests", or a JSON list of them
                 required: false
                 type: string
                 default: ""
@@ -25,8 +25,12 @@ env:
 jobs:
     test-dotnet:
         name: Test .NET
-        if: inputs.dotnet-project != ''
+        if: inputs.dotnet-test-project != ''
         runs-on: ${{ inputs.runs-on }}
+        strategy:
+            fail-fast: false
+            matrix:
+                project: ${{ fromJSON(startsWith(inputs.dotnet-test-project, '[') && inputs.dotnet-test-project || format('["{0}"]', inputs.dotnet-test-project)) }}
 
         steps:
             - name: 📂 Checkout Code
@@ -40,5 +44,5 @@ jobs:
             - name: 🧪 Test .NET Project
               uses: grovegs/actions/.github/actions/test-dotnet@v1.12.1
               with:
-                  project: ${{ inputs.dotnet-project }}
+                  project: ${{ matrix.project }}
                   configuration: Release

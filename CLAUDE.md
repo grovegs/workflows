@@ -32,11 +32,11 @@ Unified workflows for both Godot and Unity game projects:
 - **Formatting**: `project-format.yml` - Formats C# code and project files
 - **Checks**: `project-checks.yml` - Calls the format and test workflows from one caller
 
-Each workflow handles a single project; use a matrix in the caller for several:
+Each path input takes one project, or a JSON list such as `'["tests/A.Tests", "tests/B.Tests"]'` that runs one job for each:
 
 - `godot-project` - Godot project path containing a project.godot file
 - `unity-project` - Unity project path containing a ProjectSettings folder
-- `dotnet-project` - .NET test project path containing a .csproj file
+- `dotnet-test-project` - .NET test project path containing a .csproj file
 
 Key requirements:
 
@@ -53,7 +53,7 @@ Key requirements:
 
 Each workflow handles a single package:
 
-- `dotnet-project` - .NET project path to build, format, package or test
+- `dotnet-project` - .NET project path to build, format or package
 - `godot-addon` - Godot addon path to package
 - `unity-package` - Unity package path to package
 
@@ -117,7 +117,7 @@ For testing a project:
 ```yaml
 uses: grovegs/workflows/.github/workflows/project-tests.yml@v1
 with:
-  dotnet-project: "tests/Game.Tests"
+  dotnet-test-project: "tests/Game.Tests"
   godot-project: "projects/Game"
   global-json-file: "global.json"
 ```
@@ -178,14 +178,14 @@ For testing a package:
 ```yaml
 uses: grovegs/workflows/.github/workflows/package-tests.yml@v1
 with:
-  dotnet-project: "tests/MyPackage.Tests"
+  dotnet-test-project: "tests/MyPackage.Tests"
   global-json-file: "global.json"
 ```
 
 ## Development Notes
 
 - All workflows are designed as reusable (`workflow_call`) for use by other repositories
-- Each workflow handles a single project or package; jobs only run for the inputs that are provided
+- The check, test and format workflows take one path or a JSON list of paths for each project and package input; the release workflows handle a single project or package. Jobs only run for the inputs that are provided
 - Development and Production are selected by the caller through `publish-*` flags, not a dedicated input
 - Projects: Firebase for Development, TestFlight for Production
 - Packages: GitHub Packages for Development, nuget.org for Production

@@ -19,12 +19,12 @@ on:
                 type: string
                 default: ""
             dotnet-project:
-                description: Path to the .NET project directory to format, containing csproj, sln, or slnx file
+                description: Path to the .NET project directory to format, containing csproj, sln, or slnx file, or a JSON list of them
                 required: false
                 type: string
                 default: ""
             dotnet-test-project:
-                description: Path to the .NET test project to test such as "tests/Core.Tests"
+                description: Path to the .NET test project to test such as "tests/Core.Tests", or a JSON list of them
                 required: false
                 type: string
                 default: ""
@@ -34,17 +34,17 @@ on:
                 type: string
                 default: ""
             unity-package:
-                description: Path to the Unity package directory to check for missing and orphaned .meta files such as src/Core.Unity/Packages/com.example.core
+                description: Path to the Unity package directory to check for missing and orphaned .meta files such as src/Core.Unity/Packages/com.example.core, or a JSON list of them
                 required: false
                 type: string
                 default: ""
             godot-project:
-                description: Path to the Godot project that runs the Godot tests, containing the project.godot file such as "sandbox/GodotApplication"
+                description: Path to the Godot project that runs the Godot tests, containing the project.godot file such as "sandbox/GodotApplication", or a JSON list of them
                 required: false
                 type: string
                 default: ""
             unity-project:
-                description: Path to the Unity project that runs the Unity tests, containing the ProjectSettings folder such as "sandbox/UnityApplication"
+                description: Path to the Unity project that runs the Unity tests, containing the ProjectSettings folder such as "sandbox/UnityApplication", or a JSON list of them
                 required: false
                 type: string
                 default: ""
@@ -158,7 +158,7 @@ jobs:
         uses: ./.github/workflows/package-tests.yml
         with:
             runs-on: ${{ inputs.runs-on }}
-            dotnet-project: ${{ inputs.dotnet-test-project }}
+            dotnet-test-project: ${{ inputs.dotnet-test-project }}
             global-json-file: ${{ inputs.global-json-file }}
 
     test-project:

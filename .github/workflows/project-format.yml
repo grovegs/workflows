@@ -14,7 +14,7 @@ on:
                 type: string
                 default: ""
             dotnet-project:
-                description: Path to the .NET project to format such as "src/Core"
+                description: Path to the .NET project to format such as "src/Core", or a JSON list of them
                 required: false
                 type: string
                 default: ""
@@ -51,6 +51,10 @@ jobs:
         name: Format .NET
         if: inputs.dotnet-project != ''
         runs-on: ${{ inputs.runs-on }}
+        strategy:
+            fail-fast: false
+            matrix:
+                project: ${{ fromJSON(startsWith(inputs.dotnet-project, '[') && inputs.dotnet-project || format('["{0}"]', inputs.dotnet-project)) }}
 
         steps:
             - name: 📂 Checkout Code
@@ -64,7 +68,7 @@ jobs:
             - name: 🎨 Format .NET Project
               uses: grovegs/actions/.github/actions/format-dotnet@v1.12.1
               with:
-                  project: ${{ inputs.dotnet-project }}
+                  project: ${{ matrix.project }}
 
     check-agent-skills:
         name: Check Agent Skills

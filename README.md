@@ -288,10 +288,21 @@ jobs:
   - `publish-testflight` - Publish to TestFlight
   - `publish-discord` - Send Discord notifications
 
+**Several projects in one input**
+
+The path inputs of the check, test and format workflows (`dotnet-project`, `dotnet-test-project`, `godot-project`, `unity-project` and `unity-package`) take one path, or a JSON list of paths. A list runs one job for each path, and a failing one does not stop the others. Unity projects run one after another, so they never hold the license at the same time.
+
+```yaml
+with:
+  dotnet-test-project: '["tests/MyPackage.Tests", "tests/MyPackage.Generator.Tests"]'
+```
+
+The release workflows take a single path.
+
 **project-tests.yml** - Run tests for game projects
 
 - Inputs:
-  - `dotnet-project` - Path to .NET test project
+  - `dotnet-test-project` - Path to .NET test project
   - `godot-project` - Path to Godot project
   - `unity-project` - Path to Unity project
   - `unity-path` - Directory of pre-installed Unity editors
@@ -351,7 +362,7 @@ jobs:
 **package-tests.yml** - Run tests for packages
 
 - Inputs:
-  - `dotnet-project` - Path to .NET test project
+  - `dotnet-test-project` - Path to .NET test project
   - `global-json-file` - Path to global.json
 
 **package-format.yml** - Format package code
@@ -500,7 +511,7 @@ jobs:
     uses: grovegs/workflows/.github/workflows/project-tests.yml@v1.0.0
     with:
       godot-project: games/MyGame
-      dotnet-project: tests/MyGame.Tests
+      dotnet-test-project: tests/MyGame.Tests
       global-json-file: global.json
 ```
 
