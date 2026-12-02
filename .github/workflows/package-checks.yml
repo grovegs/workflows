@@ -182,3 +182,26 @@ jobs:
             unity-license-key: ${{ secrets.unity-license-key }}
             client-id: ${{ secrets.client-id }}
             app-private-key: ${{ secrets.app-private-key }}
+
+    checks-passed:
+        name: Checks Passed
+        needs: [find-changes, format, test-package, test-project]
+        if: always()
+        runs-on: ${{ inputs.runs-on }}
+
+        steps:
+            - name: ✅ Check Results
+              shell: bash
+              env:
+                  RESULTS: ${{ join(needs.*.result, ' ') }}
+              run: |
+                  set -euo pipefail
+
+                  for result in ${RESULTS}; do
+                      if [ "${result}" != "success" ] && [ "${result}" != "skipped" ]; then
+                          echo "::error::A check ended as ${result}."
+                          exit 1
+                      fi
+                  done
+
+                  echo "Every check passed or was skipped."
