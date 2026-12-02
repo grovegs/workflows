@@ -304,7 +304,7 @@ The release workflows take a single path.
 - Inputs:
   - `dotnet-test-project` - Path to .NET test project
   - `godot-project` - Path to Godot project
-  - `unity-project` - Path to Unity project
+  - `unity-project` - Path to Unity project. Submodules are checked out, and when the project has a NuGetForUnity `packages.config` its packages are restored before the tests run
   - `unity-path` - Directory of pre-installed Unity editors
   - `unity-test-modes` - Unity test platforms to run (default: `EditMode,PlayMode`)
   - `unity-graphics` - Set to `true` when the runner has a graphics device, so tests in the `Graphics` category run (default: `false`)
