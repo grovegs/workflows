@@ -38,6 +38,11 @@ on:
                 required: false
                 type: string
                 default: ""
+            unity-package-skills:
+                description: Directory that holds the skills copied from the packages of the Unity project such as .claude/skills. Empty skips the check
+                required: false
+                type: string
+                default: ""
             godot-project:
                 description: Path to the Godot project containing the project.godot file such as "projects/Game", or a JSON list of them
                 required: false
@@ -150,6 +155,8 @@ jobs:
             dotnet-project: ${{ inputs.dotnet-project }}
             global-json-file: ${{ inputs.global-json-file }}
             agent-skills: ${{ inputs.agent-skills }}
+            unity-project: ${{ inputs.unity-project }}
+            unity-package-skills: ${{ inputs.unity-package-skills }}
 
     test:
         name: Test

@@ -321,13 +321,14 @@ The release workflows take a single path.
   - `dotnet-project` - Path to .NET project
   - `global-json-file` - Path to global.json
   - `agent-skills` - Directory to check for agent skills with a front matter that does not load, such as `.claude/skills`
+  - `unity-project`, `unity-package-skills` - Unity project and the directory that holds the skills copied from its packages, such as `.claude/skills`. With both, the copies are synced again and the check fails when they differ from what is checked in or come from a package version that is no longer installed
 
 **project-checks.yml** - Format checks and tests for a game project in one call
 
 - Calls `project-format.yml` and `project-tests.yml`, so a repository needs one caller with one trigger for both
 - Ends with a `Checks Passed` job that fails when any other job failed or was cancelled, and passes when they passed or were skipped. Require this one check in a branch ruleset: its name is the caller's job name followed by `/ Checks Passed`, the same in every repository that names its caller job alike, whichever tests it runs. The caller must run on every pull request, without a `paths` filter, or the required check never reports; use `test-paths` to skip tests
 - Inputs:
-  - `files`, `dotnet-project`, `agent-skills` - Passed to `project-format.yml`
+  - `files`, `dotnet-project`, `agent-skills`, `unity-package-skills` - Passed to `project-format.yml`, together with `unity-project` for the package skills check
   - `dotnet-test-project`, `godot-project`, `unity-project` and the `unity-*` options - Passed to `project-tests.yml`. Tests only run for the ones that are given
   - `global-json-file` - Path to global.json
   - `runs-on` - Runner for the format checks
