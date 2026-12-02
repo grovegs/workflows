@@ -28,6 +28,16 @@ on:
                 required: false
                 type: string
                 default: ""
+            unity-project:
+                description: Path to the Unity project whose packages ship the copied skills such as "projects/UnityGame", or a JSON list of them
+                required: false
+                type: string
+                default: ""
+            unity-package-skills:
+                description: Directory that holds the skills copied from the packages of the Unity project such as .claude/skills. Empty skips the check
+                required: false
+                type: string
+                default: ""
 
 env:
     GITHUB_TOKEN: ${{ github.token }}
@@ -43,7 +53,7 @@ jobs:
               uses: actions/checkout@v7
 
             - name: 🎨 Format Files
-              uses: grovegs/actions/.github/actions/format-files@v1.12.1
+              uses: grovegs/actions/.github/actions/format-files@v1.13.0
               with:
                   files: ${{ inputs.files }}
 
@@ -61,12 +71,12 @@ jobs:
               uses: actions/checkout@v7
 
             - name: 🔧 Setup .NET
-              uses: grovegs/actions/.github/actions/setup-dotnet@v1.12.1
+              uses: grovegs/actions/.github/actions/setup-dotnet@v1.13.0
               with:
                   global-json-file: ${{ inputs.global-json-file }}
 
             - name: 🎨 Format .NET Project
-              uses: grovegs/actions/.github/actions/format-dotnet@v1.12.1
+              uses: grovegs/actions/.github/actions/format-dotnet@v1.13.0
               with:
                   project: ${{ matrix.project }}
 
@@ -80,6 +90,27 @@ jobs:
               uses: actions/checkout@v7
 
             - name: 🔎 Check Agent Skills
-              uses: grovegs/actions/.github/actions/check-agent-skills@v1.12.1
+              uses: grovegs/actions/.github/actions/check-agent-skills@v1.13.0
               with:
                   path: ${{ inputs.agent-skills }}
+
+    check-package-skills:
+        name: Check Package Skills
+        if: inputs.unity-project != '' && inputs.unity-package-skills != ''
+        runs-on: ${{ inputs.runs-on }}
+        strategy:
+            fail-fast: false
+            matrix:
+                project: ${{ fromJSON(startsWith(inputs.unity-project, '[') && inputs.unity-project || format('["{0}"]', inputs.unity-project)) }}
+
+        steps:
+            - name: 📂 Checkout Code
+              uses: actions/checkout@v7
+              with:
+                  lfs: false
+
+            - name: 🔎 Check Package Skills
+              uses: grovegs/actions/.github/actions/check-package-skills@v1.13.0
+              with:
+                  project: ${{ matrix.project }}
+                  skills: ${{ inputs.unity-package-skills }}

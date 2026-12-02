@@ -42,6 +42,8 @@ jobs:
         with:
             dotnet-project: sandbox/ConsoleApplication
             global-json-file: sandbox/ConsoleApplication/global.json
+            unity-project: sandbox/UnityApplication
+            unity-package-skills: sandbox/UnityApplication/.claude/skills
 
     test-package-checks:
         name: Test Package Checks
