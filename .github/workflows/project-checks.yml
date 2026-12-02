@@ -19,12 +19,12 @@ on:
                 type: string
                 default: ""
             dotnet-project:
-                description: Path to the .NET project to format such as "src/Core"
+                description: Path to the .NET project to format such as "src/Core", or a JSON list of them
                 required: false
                 type: string
                 default: ""
             dotnet-test-project:
-                description: Path to the .NET test project containing the .csproj file such as "tests/Game.Tests"
+                description: Path to the .NET test project containing the .csproj file such as "tests/Game.Tests", or a JSON list of them
                 required: false
                 type: string
                 default: ""
@@ -39,12 +39,12 @@ on:
                 type: string
                 default: ""
             godot-project:
-                description: Path to the Godot project containing the project.godot file such as "projects/Game"
+                description: Path to the Godot project containing the project.godot file such as "projects/Game", or a JSON list of them
                 required: false
                 type: string
                 default: ""
             unity-project:
-                description: Path to the Unity project containing the ProjectSettings folder such as "projects/UnityGame"
+                description: Path to the Unity project containing the ProjectSettings folder such as "projects/UnityGame", or a JSON list of them
                 required: false
                 type: string
                 default: ""
@@ -158,7 +158,7 @@ jobs:
         uses: ./.github/workflows/project-tests.yml
         with:
             runs-on: ${{ inputs.tests-runs-on || inputs.runs-on }}
-            dotnet-project: ${{ inputs.dotnet-test-project }}
+            dotnet-test-project: ${{ inputs.dotnet-test-project }}
             global-json-file: ${{ inputs.global-json-file }}
             godot-project: ${{ inputs.godot-project }}
             unity-project: ${{ inputs.unity-project }}

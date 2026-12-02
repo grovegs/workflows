@@ -8,8 +8,8 @@ on:
                 required: false
                 type: string
                 default: "ubuntu-latest"
-            dotnet-project:
-                description: Path to the .NET test project containing the .csproj file such as "tests/Game.Tests"
+            dotnet-test-project:
+                description: Path to the .NET test project containing the .csproj file such as "tests/Game.Tests", or a JSON list of them
                 required: false
                 type: string
                 default: ""
@@ -19,12 +19,12 @@ on:
                 type: string
                 default: ""
             godot-project:
-                description: Path to the Godot project containing the project.godot file such as "projects/Game"
+                description: Path to the Godot project containing the project.godot file such as "projects/Game", or a JSON list of them
                 required: false
                 type: string
                 default: ""
             unity-project:
-                description: Path to the Unity project containing the ProjectSettings folder such as "projects/UnityGame"
+                description: Path to the Unity project containing the ProjectSettings folder such as "projects/UnityGame", or a JSON list of them
                 required: false
                 type: string
                 default: ""
@@ -76,8 +76,12 @@ env:
 jobs:
     test-dotnet:
         name: Test .NET
-        if: inputs.dotnet-project != ''
+        if: inputs.dotnet-test-project != ''
         runs-on: ${{ inputs.runs-on }}
+        strategy:
+            fail-fast: false
+            matrix:
+                project: ${{ fromJSON(startsWith(inputs.dotnet-test-project, '[') && inputs.dotnet-test-project || format('["{0}"]', inputs.dotnet-test-project)) }}
 
         steps:
             - name: 📂 Checkout Code
@@ -112,13 +116,17 @@ jobs:
             - name: 🧪 Test .NET Project
               uses: grovegs/actions/.github/actions/test-dotnet@v1.12.1
               with:
-                  project: ${{ inputs.dotnet-project }}
+                  project: ${{ matrix.project }}
                   configuration: Release
 
     test-godot:
         name: Test Godot
         if: inputs.godot-project != ''
         runs-on: ${{ inputs.runs-on }}
+        strategy:
+            fail-fast: false
+            matrix:
+                project: ${{ fromJSON(startsWith(inputs.godot-project, '[') && inputs.godot-project || format('["{0}"]', inputs.godot-project)) }}
 
         steps:
             - name: 📂 Checkout Code
@@ -158,12 +166,17 @@ jobs:
             - name: 🧪 Test Godot Project
               uses: grovegs/actions/.github/actions/test-godot@v1.12.1
               with:
-                  project: ${{ inputs.godot-project }}
+                  project: ${{ matrix.project }}
 
     test-unity:
         name: Test Unity
         if: inputs.unity-project != ''
         runs-on: ${{ inputs.runs-on }}
+        strategy:
+            fail-fast: false
+            max-parallel: 1
+            matrix:
+                project: ${{ fromJSON(startsWith(inputs.unity-project, '[') && inputs.unity-project || format('["{0}"]', inputs.unity-project)) }}
 
         steps:
             - name: 📂 Checkout Code
@@ -215,13 +228,13 @@ jobs:
             - name: 🎮 Setup Unity
               uses: grovegs/actions/.github/actions/setup-unity@v1.12.1
               with:
-                  project: ${{ inputs.unity-project }}
+                  project: ${{ matrix.project }}
                   unity-path: ${{ inputs.unity-path }}
 
             - name: 🧪 Test Unity Project
               uses: grovegs/actions/.github/actions/test-unity@v1.12.1
               with:
-                  project: ${{ inputs.unity-project }}
+                  project: ${{ matrix.project }}
                   unity-path: ${{ inputs.unity-path }}
                   test-modes: ${{ inputs.unity-test-modes }}
                   graphics: ${{ inputs.unity-graphics }}
