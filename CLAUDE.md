@@ -92,7 +92,7 @@ Workflows depend on custom actions from the `grovegs/actions` repository:
 - Setup actions: `setup-dotnet`, `setup-godot`, `setup-unity`, `setup-android`, `setup-xcode`
 - Build actions: `build-dotnet`, `build-godot`, `build-unity`
 - Test actions: `test-dotnet`, `test-godot`
-- Publishing actions: `publish-firebase`, `publish-github`, `publish-nuget`, `publish-testflight`
+- Publishing actions: `publish-firebase`, `publish-github`, `publish-googleplay`, `publish-nuget`, `publish-testflight`
 - Utility actions: `bump-version`, `generate-changelog`, `format-dotnet`
 
 ## Usage Examples
