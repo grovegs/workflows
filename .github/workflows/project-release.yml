@@ -96,11 +96,6 @@ on:
                 required: false
                 type: string
                 default: ""
-            android-format:
-                description: The Android build format (apk, aab). Google Play needs aab
-                required: false
-                type: string
-                default: "apk"
             ios-export-method:
                 description: The iOS export method (app-store, ad-hoc, development, enterprise)
                 required: false
@@ -147,30 +142,15 @@ on:
                 type: boolean
                 default: false
             publish-googleplay:
-                description: If true, publish Android builds to Google Play
+                description: If true, build Android as AAB and publish it to Google Play
                 required: false
                 type: boolean
                 default: false
-            googleplay-package-name:
-                description: The Android application package name on Google Play such as com.company.game
-                required: false
-                type: string
-                default: ""
             googleplay-track:
                 description: The Google Play track to release to (internal, alpha, beta, production, or a custom track name)
                 required: false
                 type: string
                 default: "internal"
-            googleplay-status:
-                description: The Google Play release status (completed, draft, inProgress)
-                required: false
-                type: string
-                default: "completed"
-            googleplay-user-fraction:
-                description: The fraction of users for a staged rollout such as 0.1, used when the status is inProgress
-                required: false
-                type: string
-                default: ""
             publish-discord:
                 description: If true, send Discord notifications
                 required: false
@@ -362,7 +342,7 @@ jobs:
                   android-keystore: ${{ secrets.android-keystore }}
                   android-keystore-user: ${{ secrets.android-keystore-user }}
                   android-keystore-password: ${{ secrets.android-keystore-password }}
-                  android-format: ${{ inputs.android-format }}
+                  android-format: ${{ inputs.publish-googleplay && 'aab' || 'apk' }}
 
             - name: 📤 Upload Build Artifact
               uses: grovegs/actions/.github/actions/upload-artifact@v1.13.0
@@ -578,7 +558,7 @@ jobs:
                   android-keystore: ${{ secrets.android-keystore }}
                   android-keystore-user: ${{ secrets.android-keystore-user }}
                   android-keystore-password: ${{ secrets.android-keystore-password }}
-                  android-format: ${{ inputs.android-format }}
+                  android-format: ${{ inputs.publish-googleplay && 'aab' || 'apk' }}
                   cache: ${{ inputs.unity-cache }}
 
             - name: 📤 Upload Build Artifact
@@ -838,11 +818,8 @@ jobs:
               uses: grovegs/actions/.github/actions/publish-googleplay@v1.14.0
               with:
                   file: ${{ steps.find-build-files.outputs.android-file }}
-                  package-name: ${{ inputs.googleplay-package-name }}
                   credentials: ${{ secrets.googleplay-credentials }}
                   track: ${{ inputs.googleplay-track }}
-                  status: ${{ inputs.googleplay-status }}
-                  user-fraction: ${{ inputs.googleplay-user-fraction }}
                   release-notes: ${{ needs.prepare.outputs.changelog-plain }}
 
             - name: 📢 Notify Discord Success

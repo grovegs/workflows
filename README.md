@@ -286,10 +286,8 @@ jobs:
   - `publish-github` - Publish to GitHub
   - `publish-firebase` - Publish to Firebase
   - `publish-testflight` - Publish to TestFlight
-  - `android-format` - `apk` (default) or `aab`. Google Play needs `aab`
-  - `publish-googleplay` - Publish the Android build to Google Play. Needs `googleplay-package-name` and the `googleplay-credentials` secret, the base64 of a service account JSON key
+  - `publish-googleplay` - Build Android as AAB and publish it to Google Play. Needs the `googleplay-credentials` secret, the base64 of a service account JSON key. The package name is read from the build
   - `googleplay-track` - internal (default), alpha, beta, production, or a custom track name
-  - `googleplay-status` - completed (default), draft, or inProgress with `googleplay-user-fraction` such as `0.1` for a staged rollout
   - `publish-discord` - Send Discord notifications
 
 **Several projects in one input**
