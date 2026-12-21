@@ -286,8 +286,7 @@ jobs:
   - `publish-github` - Publish to GitHub
   - `publish-firebase` - Publish to Firebase
   - `publish-testflight` - Publish to TestFlight
-  - `publish-googleplay` - Build Android as AAB and publish it to Google Play. Needs the `googleplay-credentials` secret, the base64 of a service account JSON key. The package name is read from the build
-  - `googleplay-track` - internal (default), alpha, beta, production, or a custom track name
+  - `publish-googleplay` - Build Android as AAB and publish it to the Google Play internal testing track, the counterpart of TestFlight. Needs the `googleplay-credentials` secret, the base64 of a service account JSON key. The package name is read from the build
   - `publish-discord` - Send Discord notifications
 
 **Several projects in one input**

@@ -142,15 +142,10 @@ on:
                 type: boolean
                 default: false
             publish-googleplay:
-                description: If true, build Android as AAB and publish it to Google Play
+                description: If true, build Android as AAB and publish it to the Google Play internal testing track
                 required: false
                 type: boolean
                 default: false
-            googleplay-track:
-                description: The Google Play track to release to (internal, alpha, beta, production, or a custom track name)
-                required: false
-                type: string
-                default: "internal"
             publish-discord:
                 description: If true, send Discord notifications
                 required: false
@@ -819,7 +814,6 @@ jobs:
               with:
                   file: ${{ steps.find-build-files.outputs.android-file }}
                   credentials: ${{ secrets.googleplay-credentials }}
-                  track: ${{ inputs.googleplay-track }}
                   release-notes: ${{ needs.prepare.outputs.changelog-plain }}
 
             - name: 📢 Notify Discord Success
