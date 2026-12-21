@@ -27,7 +27,7 @@ This is Grove Games' collection of reusable GitHub Actions workflows for buildin
 
 Unified workflows for both Godot and Unity game projects:
 
-- **Release**: `project-release.yml` - Builds Android/iOS releases, publishes to Firebase/GitHub/TestFlight
+- **Release**: `project-release.yml` - Builds Android/iOS releases, publishes to Firebase/GitHub/TestFlight/Google Play
 - **Testing**: `project-tests.yml` - Runs .NET unit tests and engine-specific tests
 - **Formatting**: `project-format.yml` - Formats C# code and project files
 - **Checks**: `project-checks.yml` - Calls the format and test workflows from one caller
@@ -92,7 +92,7 @@ Workflows depend on custom actions from the `grovegs/actions` repository:
 - Setup actions: `setup-dotnet`, `setup-godot`, `setup-unity`, `setup-android`, `setup-xcode`
 - Build actions: `build-dotnet`, `build-godot`, `build-unity`
 - Test actions: `test-dotnet`, `test-godot`
-- Publishing actions: `publish-firebase`, `publish-github`, `publish-nuget`, `publish-testflight`
+- Publishing actions: `publish-firebase`, `publish-github`, `publish-googleplay`, `publish-nuget`, `publish-testflight`
 - Utility actions: `bump-version`, `generate-changelog`, `format-dotnet`
 
 ## Usage Examples
@@ -187,7 +187,7 @@ with:
 - All workflows are designed as reusable (`workflow_call`) for use by other repositories
 - The check, test and format workflows take one path or a JSON list of paths for each project and package input; the release workflows handle a single project or package. Jobs only run for the inputs that are provided
 - Development and Production are selected by the caller through `publish-*` flags, not a dedicated input
-- Projects: Firebase for Development, TestFlight for Production
+- Projects: Firebase for Development, TestFlight and Google Play for Production
 - Packages: GitHub Packages for Development, nuget.org for Production
 - Caching is only used on GitHub-hosted runners; self-hosted runners reuse locally installed tools
 - GitHub releases include downloadable artifacts from all successful builds

@@ -271,7 +271,7 @@ jobs:
 
 - Supports: Godot and Unity projects
 - Platforms: Android (APK/AAB), iOS (IPA)
-- Publishing: Firebase, TestFlight, GitHub Releases
+- Publishing: Firebase, TestFlight, Google Play, GitHub Releases
 - Inputs:
   - `project-name` - Project name
   - `version-type` - auto, major, minor, or patch. Auto reads the commits since the previous release: `feat:` and breaking changes bump minor, anything else bumps patch, and major is only bumped when chosen
@@ -286,6 +286,7 @@ jobs:
   - `publish-github` - Publish to GitHub
   - `publish-firebase` - Publish to Firebase
   - `publish-testflight` - Publish to TestFlight
+  - `publish-googleplay` - Build Android as AAB and publish it to the Google Play internal testing track, the counterpart of TestFlight. Needs the `googleplay-credentials` secret, the base64 of a service account JSON key. The package name is read from the build
   - `publish-discord` - Send Discord notifications
 
 **Several projects in one input**

@@ -141,6 +141,11 @@ on:
                 required: false
                 type: boolean
                 default: false
+            publish-googleplay:
+                description: If true, build Android as AAB and publish it to the Google Play internal testing track
+                required: false
+                type: boolean
+                default: false
             publish-discord:
                 description: If true, send Discord notifications
                 required: false
@@ -203,6 +208,9 @@ on:
                 required: false
             firebase-app-id-ios:
                 description: Firebase iOS app ID used to upload builds to Firebase App Distribution
+                required: false
+            googleplay-credentials:
+                description: Base64-encoded Google Play service account JSON key for Google Play uploads
                 required: false
             discord-webhook:
                 description: Discord webhook URL for sending notifications
@@ -329,6 +337,7 @@ jobs:
                   android-keystore: ${{ secrets.android-keystore }}
                   android-keystore-user: ${{ secrets.android-keystore-user }}
                   android-keystore-password: ${{ secrets.android-keystore-password }}
+                  android-format: ${{ inputs.publish-googleplay && 'aab' || 'apk' }}
 
             - name: 📤 Upload Build Artifact
               uses: grovegs/actions/.github/actions/upload-artifact@v1.13.0
@@ -544,6 +553,7 @@ jobs:
                   android-keystore: ${{ secrets.android-keystore }}
                   android-keystore-user: ${{ secrets.android-keystore-user }}
                   android-keystore-password: ${{ secrets.android-keystore-password }}
+                  android-format: ${{ inputs.publish-googleplay && 'aab' || 'apk' }}
                   cache: ${{ inputs.unity-cache }}
 
             - name: 📤 Upload Build Artifact
@@ -796,6 +806,15 @@ jobs:
                   api-key: ${{ secrets.ios-api-key }}
                   api-key-id: ${{ secrets.ios-api-key-id }}
                   api-issuer-id: ${{ secrets.ios-api-issuer-id }}
+
+            - name: 📤 Publish to Google Play
+              if: inputs.publish-googleplay && steps.find-build-files.outputs.android-file != ''
+              continue-on-error: true
+              uses: grovegs/actions/.github/actions/publish-googleplay@v1.14.0
+              with:
+                  file: ${{ steps.find-build-files.outputs.android-file }}
+                  credentials: ${{ secrets.googleplay-credentials }}
+                  release-notes: ${{ needs.prepare.outputs.changelog-plain }}
 
             - name: 📢 Notify Discord Success
               if: success() && inputs.publish-discord
