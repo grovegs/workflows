@@ -112,9 +112,9 @@ jobs:
       ios-certificate: ${{ secrets.IOS_CERTIFICATE }}
       ios-certificate-password: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
       ios-provisioning-profile: ${{ secrets.IOS_PROVISIONING_PROFILE }}
-      ios-api-key: ${{ secrets.IOS_API_KEY }}
-      ios-api-key-id: ${{ secrets.IOS_API_KEY_ID }}
-      ios-api-issuer-id: ${{ secrets.IOS_API_ISSUER_ID }}
+      ios-api-key: ${{ secrets.APPLE_API_KEY }}
+      ios-api-key-id: ${{ secrets.APPLE_API_KEY_ID }}
+      ios-api-issuer-id: ${{ secrets.APPLE_API_ISSUER_ID }}
 ```
 
 ### Unity Game Project Example
@@ -150,7 +150,7 @@ jobs:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       unity-email: ${{ secrets.UNITY_EMAIL }}
       unity-password: ${{ secrets.UNITY_PASSWORD }}
-      unity-license-key: ${{ secrets.UNITY_LICENSE }}
+      unity-license-key: ${{ secrets.UNITY_LICENSE_KEY }}
       firebase-credentials: ${{ secrets.FIREBASE_CREDENTIALS }}
       firebase-app-id-android: ${{ secrets.FIREBASE_APP_ID_ANDROID }}
       firebase-app-id-ios: ${{ secrets.FIREBASE_APP_ID_IOS }}
@@ -161,9 +161,9 @@ jobs:
       ios-certificate: ${{ secrets.IOS_CERTIFICATE }}
       ios-certificate-password: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
       ios-provisioning-profile: ${{ secrets.IOS_PROVISIONING_PROFILE }}
-      ios-api-key: ${{ secrets.IOS_API_KEY }}
-      ios-api-key-id: ${{ secrets.IOS_API_KEY_ID }}
-      ios-api-issuer-id: ${{ secrets.IOS_API_ISSUER_ID }}
+      ios-api-key: ${{ secrets.APPLE_API_KEY }}
+      ios-api-key-id: ${{ secrets.APPLE_API_KEY_ID }}
+      ios-api-issuer-id: ${{ secrets.APPLE_API_ISSUER_ID }}
 ```
 
 ### .NET Package Example
@@ -436,6 +436,8 @@ jobs:
       version-type: patch
       build-android: true
       build-ios: false
+    secrets:
+      github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 ### Selective Publishing
@@ -452,6 +454,11 @@ jobs:
       version-type: minor
       publish-firebase: true
       publish-testflight: false
+    secrets:
+      github-token: ${{ secrets.GITHUB_TOKEN }}
+      firebase-credentials: ${{ secrets.FIREBASE_CREDENTIALS }}
+      firebase-app-id-android: ${{ secrets.FIREBASE_APP_ID_ANDROID }}
+      firebase-app-id-ios: ${{ secrets.FIREBASE_APP_ID_IOS }}
 ```
 
 ### Package with Godot Addon
@@ -467,6 +474,8 @@ jobs:
       unity-package: Packages/com.example.package
       version-type: minor
       global-json-file: global.json
+    secrets:
+      github-token: ${{ secrets.GITHUB_TOKEN }}
 ```
 
 ### Automated Testing on Pull Requests
@@ -595,9 +604,9 @@ IOS_PROVISIONING_PROFILE: Base64-encoded .mobileprovision file
 For TestFlight uploads, also configure:
 
 ```yaml
-IOS_API_KEY: Base64-encoded App Store Connect API .p8 key
-IOS_API_KEY_ID: API Key ID
-IOS_API_ISSUER_ID: API Issuer ID
+APPLE_API_KEY: Base64-encoded App Store Connect API .p8 key
+APPLE_API_KEY_ID: API Key ID
+APPLE_API_ISSUER_ID: API Issuer ID
 ```
 
 #### Version not bumping correctly
@@ -613,10 +622,11 @@ git push origin v0.1.0
 
 #### Cache not working or builds are slow
 
-Caching is automatically enabled for main/develop branches. Ensure your branch name matches:
+Git LFS files are cached on GitHub-hosted runners without any setup. The Unity `Library` folder is cached only when you ask for it in `project-release.yml`:
 
 ```yaml
-cache: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' }}
+with:
+  unity-cache: true
 ```
 
 ### Getting More Help
