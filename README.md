@@ -1,42 +1,20 @@
 # Workflows
 
+Reusable GitHub Actions workflows to check and release Unity, Godot and .NET projects.
+
 [![Tests](https://github.com/grovegs/workflows/actions/workflows/tests.yml/badge.svg)](https://github.com/grovegs/workflows/actions/workflows/tests.yml)
 [![Latest Release](https://img.shields.io/github/v/release/grovegs/workflows)](https://github.com/grovegs/workflows/releases/latest)
 
----
-
-## Overview
-
-A comprehensive collection of reusable GitHub Actions workflows designed specifically for game development pipelines. These workflows provide seamless automation for building, testing, formatting, and releasing Unity, Godot, and .NET projects across multiple platforms including Android, iOS, Windows, macOS, and Linux.
-
-**Key Differentiators:**
-
-- **Game Engine Focused**: Purpose-built workflows for Unity and Godot with deep integration support
-- **Cross-Platform**: Native support for mobile (Android, iOS), desktop (Windows, macOS, Linux), and web platforms
-- **Production Ready**: Battle-tested workflows with extensive error handling, caching, and retry logic
-- **Unified Workflows**: Single workflows handle Godot and Unity projects with consistent inputs
-
-**Ideal For:**
-
-- Game studios automating their CI/CD pipeline
-- Independent developers needing reliable build automation
-- Teams requiring consistent cross-platform builds
-- Projects targeting mobile platforms with automated distribution
-
----
-
 ## Features
 
-- **Multi-Engine Support**: Seamless integration with Unity, Godot, and .NET projects
-- **Mobile Builds**: Full Android and iOS build support with code signing
+- **Multi-Engine Support**: Unity, Godot and .NET projects
+- **Mobile Builds**: Android and iOS, with code signing
 - **Automated Testing**: Run unit tests and validation across all platforms
 - **Code Formatting**: Automatic formatting for C#, YAML, JSON, Markdown, and Shell scripts
 - **Package Management**: Create NuGet packages, Unity packages, and Godot addons
 - **Distribution**: Publish to Firebase, TestFlight, NuGet, and GitHub Releases
-- **Smart Caching**: Intelligent caching for Unity, Godot, .NET, and build dependencies
+- **Caching**: Caches for Unity, Godot, .NET, and build dependencies
 - **Version Management**: Automatic version bumping and changelog generation
-
----
 
 ## Requirements
 
@@ -50,8 +28,6 @@ A comprehensive collection of reusable GitHub Actions workflows designed specifi
 - Secrets configured for signing (keystores, certificates, provisioning profiles)
 - Unity license keys for engine-specific builds
 - `global.json` file for .NET and Godot C# projects
-
----
 
 ## Installation
 
@@ -70,7 +46,7 @@ on:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v1.0.0
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v2.2.1
     with:
       project-name: "My Game"
       godot-project: games/MyGame
@@ -84,8 +60,6 @@ jobs:
       android-keystore-user: ${{ secrets.ANDROID_KEYSTORE_USER }}
       android-keystore-password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
 ```
-
----
 
 ## Quick Start
 
@@ -115,7 +89,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v1.0.0
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v2.2.1
     with:
       project-name: My Game
       godot-project: games/MyGame
@@ -164,7 +138,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v1.0.0
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v2.2.1
     with:
       project-name: My Unity Game
       unity-project: projects/MainGame
@@ -213,7 +187,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/package-release.yml@v1.0.0
+    uses: grovegs/workflows/.github/workflows/package-release.yml@v2.2.1
     with:
       package-name: My Library
       dotnet-project: src/Core
@@ -247,7 +221,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/package-release.yml@v1.0.0
+    uses: grovegs/workflows/.github/workflows/package-release.yml@v2.2.1
     with:
       package-name: My Godot Plugin
       dotnet-project: src/Core
@@ -260,8 +234,6 @@ jobs:
       github-token: ${{ secrets.GITHUB_TOKEN }}
       nuget-api-key: ${{ secrets.NUGET_API_KEY }}
 ```
-
----
 
 ## Available Workflows
 
@@ -399,7 +371,7 @@ on:
 
 jobs:
   checks:
-    uses: grovegs/workflows/.github/workflows/package-checks.yml@v1
+    uses: grovegs/workflows/.github/workflows/package-checks.yml@v2.2.1
     with:
       files: "**/*.{json,md}"
       dotnet-project: .
@@ -409,8 +381,6 @@ jobs:
         src/**
         tests/**
 ```
-
----
 
 ### Pull Request Workflows
 
@@ -442,7 +412,7 @@ on:
 
 jobs:
   delete-stale-branches:
-    uses: grovegs/workflows/.github/workflows/stale-branches.yml@v1
+    uses: grovegs/workflows/.github/workflows/stale-branches.yml@v2.2.1
     permissions:
       contents: write
       pull-requests: read
@@ -459,7 +429,7 @@ Disable specific platforms:
 ```yaml
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v1.0.0
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v2.2.1
     with:
       project-name: My Game
       godot-project: games/MyGame
@@ -475,7 +445,7 @@ Choose specific publishing targets:
 ```yaml
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v1.0.0
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v2.2.1
     with:
       project-name: My Game
       godot-project: games/MyGame
@@ -489,7 +459,7 @@ jobs:
 ```yaml
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/package-release.yml@v1.0.0
+    uses: grovegs/workflows/.github/workflows/package-release.yml@v2.2.1
     with:
       package-name: My SDK
       dotnet-project: src/Core
@@ -510,7 +480,7 @@ on:
 
 jobs:
   test:
-    uses: grovegs/workflows/.github/workflows/project-tests.yml@v1.0.0
+    uses: grovegs/workflows/.github/workflows/project-tests.yml@v2.2.1
     with:
       godot-project: games/MyGame
       dotnet-test-project: tests/MyGame.Tests
@@ -531,13 +501,11 @@ permissions:
 
 jobs:
   format:
-    uses: grovegs/workflows/.github/workflows/project-format.yml@v1.0.0
+    uses: grovegs/workflows/.github/workflows/project-format.yml@v2.2.1
     with:
       dotnet-project: src/MyProject
       global-json-file: global.json
 ```
-
----
 
 ## Configuration Files
 
@@ -575,8 +543,6 @@ Godot projects must have export presets configured in `export_presets.cfg`:
 - `iOS Development`
 - `iOS Production`
 
----
-
 ## Workflow Outputs Pattern
 
 All workflows follow a consistent pattern:
@@ -598,8 +564,6 @@ All workflows follow a consistent pattern:
 5. **Commit Changes** - Commit version changes back to repository
 6. **Notify** - Send Discord notifications
 
----
-
 ## Troubleshooting
 
 ### Common Issues
@@ -614,8 +578,6 @@ base64 -i your-keystore.jks          # Linux
 ```
 
 Then add as a secret: `ANDROID_KEYSTORE`
-
----
 
 #### iOS build fails with provisioning profile error
 
@@ -638,8 +600,6 @@ IOS_API_KEY_ID: API Key ID
 IOS_API_ISSUER_ID: API Issuer ID
 ```
 
----
-
 #### Version not bumping correctly
 
 Missing or incorrect Git tags.
@@ -651,8 +611,6 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
----
-
 #### Cache not working or builds are slow
 
 Caching is automatically enabled for main/develop branches. Ensure your branch name matches:
@@ -660,8 +618,6 @@ Caching is automatically enabled for main/develop branches. Ensure your branch n
 ```yaml
 cache: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' }}
 ```
-
----
 
 ### Getting More Help
 
@@ -672,33 +628,11 @@ If you encounter issues not listed here:
    - Workflow name and version
    - Complete workflow file
    - Error logs
-3. Contact us at [support@grove.gs](mailto:support@grove.gs)
-
----
+3. Contact us at [hello@grove.gs](mailto:hello@grove.gs)
 
 ## Contributing
 
 Contributions are welcome. Please read the [contribution guide](https://github.com/grovegs/.github/blob/main/CONTRIBUTING.md) first.
-
-### How to Contribute
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Write or update tests in `tests.yml`
-5. Test against sandbox applications
-6. Commit your changes (`git commit -m 'Add amazing feature'`)
-7. Push to the branch (`git push origin feature/amazing-feature`)
-8. Open a Pull Request
-
-### Contribution Guidelines
-
-- Follow existing code style and conventions
-- Test workflows against sandbox applications
-- Update documentation as needed
-- Keep commits focused and atomic
-- Write clear commit messages following [Conventional Commits](https://www.conventionalcommits.org/)
-- Ensure bash scripts are compatible with bash 3.2+ (macOS compatibility)
 
 ### Development Setup
 
@@ -722,15 +656,11 @@ All workflow changes must be tested using the sandbox applications:
 
 The `tests.yml` workflow validates all workflows automatically.
 
----
-
 ## Support
 
 - 🐛 [Issue Tracker](https://github.com/grovegs/workflows/issues) - Report bugs or request features
-- 📧 [support@grove.gs](mailto:support@grove.gs) - Email support
+- 📧 [hello@grove.gs](mailto:hello@grove.gs) - Email support
 - 🌐 [grove.gs](https://grove.gs) - Official website
-
----
 
 ## License
 
