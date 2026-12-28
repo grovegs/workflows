@@ -46,7 +46,7 @@ on:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v2
     with:
       project-name: "My Game"
       godot-project: games/MyGame
@@ -89,7 +89,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v2
     with:
       project-name: My Game
       godot-project: games/MyGame
@@ -138,7 +138,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v2
     with:
       project-name: My Unity Game
       unity-project: projects/MainGame
@@ -187,7 +187,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/package-release.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/package-release.yml@v2
     with:
       package-name: My Library
       dotnet-project: src/Core
@@ -221,7 +221,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/package-release.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/package-release.yml@v2
     with:
       package-name: My Godot Plugin
       dotnet-project: src/Core
@@ -371,7 +371,7 @@ on:
 
 jobs:
   checks:
-    uses: grovegs/workflows/.github/workflows/package-checks.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/package-checks.yml@v2
     with:
       files: "**/*.{json,md}"
       dotnet-project: .
@@ -412,7 +412,7 @@ on:
 
 jobs:
   delete-stale-branches:
-    uses: grovegs/workflows/.github/workflows/stale-branches.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/stale-branches.yml@v2
     permissions:
       contents: write
       pull-requests: read
@@ -429,7 +429,7 @@ Disable specific platforms:
 ```yaml
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v2
     with:
       project-name: My Game
       godot-project: games/MyGame
@@ -447,7 +447,7 @@ Choose specific publishing targets:
 ```yaml
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v2
     with:
       project-name: My Game
       godot-project: games/MyGame
@@ -466,7 +466,7 @@ jobs:
 ```yaml
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/package-release.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/package-release.yml@v2
     with:
       package-name: My SDK
       dotnet-project: src/Core
@@ -489,7 +489,7 @@ on:
 
 jobs:
   test:
-    uses: grovegs/workflows/.github/workflows/project-tests.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/project-tests.yml@v2
     with:
       godot-project: games/MyGame
       dotnet-test-project: tests/MyGame.Tests
@@ -510,7 +510,7 @@ permissions:
 
 jobs:
   format:
-    uses: grovegs/workflows/.github/workflows/project-format.yml@v2.2.1
+    uses: grovegs/workflows/.github/workflows/project-format.yml@v2
     with:
       dotnet-project: src/MyProject
       global-json-file: global.json

@@ -53,7 +53,7 @@ jobs:
               uses: actions/checkout@v7
 
             - name: 🎨 Format Files
-              uses: grovegs/actions/.github/actions/format-files@v1.13.0
+              uses: grovegs/actions/.github/actions/format-files@v1
               with:
                   files: ${{ inputs.files }}
 
@@ -71,12 +71,12 @@ jobs:
               uses: actions/checkout@v7
 
             - name: 🔧 Setup .NET
-              uses: grovegs/actions/.github/actions/setup-dotnet@v1.13.0
+              uses: grovegs/actions/.github/actions/setup-dotnet@v1
               with:
                   global-json-file: ${{ inputs.global-json-file }}
 
             - name: 🎨 Format .NET Project
-              uses: grovegs/actions/.github/actions/format-dotnet@v1.13.0
+              uses: grovegs/actions/.github/actions/format-dotnet@v1
               with:
                   project: ${{ matrix.project }}
 
@@ -90,7 +90,7 @@ jobs:
               uses: actions/checkout@v7
 
             - name: 🔎 Check Agent Skills
-              uses: grovegs/actions/.github/actions/check-agent-skills@v1.13.0
+              uses: grovegs/actions/.github/actions/check-agent-skills@v1
               with:
                   path: ${{ inputs.agent-skills }}
 
@@ -110,7 +110,7 @@ jobs:
                   lfs: false
 
             - name: 🔎 Check Package Skills
-              uses: grovegs/actions/.github/actions/check-package-skills@v1.13.0
+              uses: grovegs/actions/.github/actions/check-package-skills@v1
               with:
                   project: ${{ matrix.project }}
                   skills: ${{ inputs.unity-package-skills }}

@@ -109,12 +109,12 @@ jobs:
                   git lfs pull
 
             - name: 🔧 Setup .NET
-              uses: grovegs/actions/.github/actions/setup-dotnet@v1.13.0
+              uses: grovegs/actions/.github/actions/setup-dotnet@v1
               with:
                   global-json-file: ${{ inputs.global-json-file }}
 
             - name: 🧪 Test .NET Project
-              uses: grovegs/actions/.github/actions/test-dotnet@v1.13.0
+              uses: grovegs/actions/.github/actions/test-dotnet@v1
               with:
                   project: ${{ matrix.project }}
                   configuration: Release
@@ -154,17 +154,17 @@ jobs:
                   git lfs pull
 
             - name: 🔧 Setup .NET
-              uses: grovegs/actions/.github/actions/setup-dotnet@v1.13.0
+              uses: grovegs/actions/.github/actions/setup-dotnet@v1
               with:
                   global-json-file: ${{ inputs.global-json-file }}
 
             - name: 🎮 Setup Godot
-              uses: grovegs/actions/.github/actions/setup-godot@v1.13.0
+              uses: grovegs/actions/.github/actions/setup-godot@v1
               with:
                   global-json-file: ${{ inputs.global-json-file }}
 
             - name: 🧪 Test Godot Project
-              uses: grovegs/actions/.github/actions/test-godot@v1.13.0
+              uses: grovegs/actions/.github/actions/test-godot@v1
               with:
                   project: ${{ matrix.project }}
 
@@ -227,7 +227,7 @@ jobs:
                   } >> "${GITHUB_ENV}"
 
             - name: 🎮 Setup Unity
-              uses: grovegs/actions/.github/actions/setup-unity@v1.13.0
+              uses: grovegs/actions/.github/actions/setup-unity@v1
               with:
                   project: ${{ matrix.project }}
                   unity-path: ${{ inputs.unity-path }}
@@ -244,7 +244,7 @@ jobs:
 
             - name: 🔧 Setup .NET
               if: steps.nuget-packages.outputs.config != '' && inputs.global-json-file != ''
-              uses: grovegs/actions/.github/actions/setup-dotnet@v1.13.0
+              uses: grovegs/actions/.github/actions/setup-dotnet@v1
               with:
                   global-json-file: ${{ inputs.global-json-file }}
 
@@ -260,7 +260,7 @@ jobs:
                   nugetforunity restore "${UNITY_PROJECT}"
 
             - name: 🧪 Test Unity Project
-              uses: grovegs/actions/.github/actions/test-unity@v1.13.0
+              uses: grovegs/actions/.github/actions/test-unity@v1
               with:
                   project: ${{ matrix.project }}
                   unity-path: ${{ inputs.unity-path }}
