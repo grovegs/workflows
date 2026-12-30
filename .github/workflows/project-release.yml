@@ -101,6 +101,11 @@ on:
                 required: false
                 type: string
                 default: "ad-hoc"
+            ios-uses-non-exempt-encryption:
+                description: The answer to the export compliance question of App Store Connect, true or false. With false, a TestFlight build is ready to test without a visit to App Store Connect.
+                required: false
+                type: string
+                default: ""
             ios-xcode-version:
                 description: The Xcode version to use for iOS builds
                 required: false
@@ -686,6 +691,7 @@ jobs:
                   ios-certificate-password: ${{ secrets.ios-certificate-password }}
                   ios-provisioning-profile: ${{ secrets.ios-provisioning-profile }}
                   ios-export-method: ${{ inputs.ios-export-method }}
+                  ios-uses-non-exempt-encryption: ${{ inputs.ios-uses-non-exempt-encryption }}
                   cache: ${{ inputs.unity-cache }}
 
             - name: 📤 Upload Build Artifact
