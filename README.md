@@ -525,7 +525,7 @@ permissions:
 
 jobs:
   format:
-    name: Format
+    name: Format Package
     uses: grovegs/workflows/.github/workflows/package-format.yml@v3
     with:
       files: "**/*.{json,md}"
@@ -545,6 +545,8 @@ jobs:
       dotnet-test-project: tests/MyProject.Tests
       global-json-file: global.json
 ```
+
+Require `Format Package / Format Code` and `Check Package / Checks Passed` in a branch ruleset, or the same two with `Project` for a game.
 
 It cannot commit to a pull request from a fork or without the secrets, and fails there when a file is not formatted. On a push it only warns. Files in `.github/workflows` need the `workflows` permission of the GitHub App.
 

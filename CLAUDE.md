@@ -13,7 +13,6 @@ This is Grove Games' collection of reusable GitHub Actions workflows for buildin
 - `.github/workflows/` - Main reusable workflow definitions
   - `project-*` - Unified workflows for Godot and Unity game projects
   - `package-*` - Unified workflows for .NET and Godot packages
-  - `format.yml` - The steps that `project-format.yml` and `package-format.yml` share. Repositories call those two
   - `release.yml` - Main release orchestration workflow
   - `tests.yml` - Automated testing of workflows using sandbox applications
 

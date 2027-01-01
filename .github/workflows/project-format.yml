@@ -40,16 +40,110 @@ on:
                 description: GitHub App private key for generating a token that pushes the commit
                 required: false
 
+env:
+    GITHUB_TOKEN: ${{ github.token }}
+
 jobs:
     format:
-        name: Format
-        uses: ./.github/workflows/format.yml
-        with:
-            runs-on: ${{ inputs.runs-on }}
-            files: ${{ inputs.files }}
-            dotnet-project: ${{ inputs.dotnet-project }}
-            unity-project: ${{ inputs.unity-project }}
-            global-json-file: ${{ inputs.global-json-file }}
-        secrets:
-            client-id: ${{ secrets.client-id }}
-            app-private-key: ${{ secrets.app-private-key }}
+        name: Format Code
+        runs-on: ${{ inputs.runs-on }}
+        outputs:
+            committed: ${{ steps.commit.outputs.committed }}
+
+        steps:
+            - name: 📂 Checkout Code
+              uses: actions/checkout@v7
+              with:
+                  # The branch itself and not its merge with main, so that the commit can go on top of it.
+                  ref: ${{ github.event.pull_request.head.sha || github.sha }}
+                  lfs: false
+                  persist-credentials: false
+
+            - name: 🎨 Format Files
+              if: inputs.files != ''
+              uses: grovegs/actions/.github/actions/format-files@v1
+              with:
+                  files: ${{ inputs.files }}
+                  write: true
+
+            - name: 🔧 Setup .NET
+              if: inputs.dotnet-project != '' || inputs.unity-project != ''
+              uses: grovegs/actions/.github/actions/setup-dotnet@v1
+              with:
+                  global-json-file: ${{ inputs.global-json-file }}
+
+            - name: 🎨 Format .NET Project
+              if: inputs.dotnet-project != ''
+              uses: grovegs/actions/.github/actions/format-dotnet@v1
+              with:
+                  project: ${{ inputs.dotnet-project }}
+                  write: true
+
+            - name: 🎨 Format Unity Project
+              if: inputs.unity-project != ''
+              uses: grovegs/actions/.github/actions/format-dotnet@v1
+              with:
+                  project: ${{ inputs.unity-project }}
+                  folders: Assets/Project*
+                  write: true
+
+            - name: 🔎 Find Changes
+              id: changes
+              shell: bash
+              env:
+                  EVENT_NAME: ${{ github.event_name }}
+                  IS_BRANCH: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+                  CLIENT_ID: ${{ secrets.client-id }}
+              run: |
+                  set -euo pipefail
+
+                  if git diff --quiet; then
+                      echo "::notice::Every file is formatted"
+                      exit 0
+                  fi
+
+                  git diff --stat
+
+                  if [ "${EVENT_NAME}" != "pull_request" ]; then
+                      echo "::warning::The files above are not formatted. The next pull request formats them"
+                      exit 0
+                  fi
+
+                  if [ "${IS_BRANCH}" != "true" ] || [ -z "${CLIENT_ID}" ]; then
+                      echo "::error::The files above are not formatted. They can only be fixed here when the pull request is not from a fork and the caller passes the client-id and app-private-key secrets"
+                      exit 1
+                  fi
+
+                  if [ "$(git log -1 --format=%s)" = "style: format code" ]; then
+                      echo "::error::The files above change again after they were formatted, so the formatters disagree"
+                      exit 1
+                  fi
+
+                  echo "found=true" >> "${GITHUB_OUTPUT}"
+
+            # A push with the GitHub token starts no workflow, so nothing would run on the new commit.
+            - name: 🔑 Generate App Token
+              id: app-token
+              if: steps.changes.outputs.found == 'true'
+              uses: actions/create-github-app-token@v3
+              with:
+                  client-id: ${{ secrets.client-id }}
+                  private-key: ${{ secrets.app-private-key }}
+                  permission-contents: write
+
+            - name: 💾 Commit Format
+              id: commit
+              if: steps.changes.outputs.found == 'true'
+              shell: bash
+              env:
+                  APP_TOKEN: ${{ steps.app-token.outputs.token }}
+                  BRANCH: ${{ github.head_ref }}
+              run: |
+                  set -euo pipefail
+
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git commit --quiet --all --message "style: format code"
+                  git push "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+                  echo "committed=true" >> "${GITHUB_OUTPUT}"
+                  echo "::notice::Committed the format to ${BRANCH}"
