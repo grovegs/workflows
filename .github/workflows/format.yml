@@ -66,7 +66,7 @@ jobs:
 
             - name: 🎨 Format Files
               if: inputs.files != ''
-              uses: grovegs/actions/.github/actions/format-files@v1
+              uses: grovegs/actions/.github/actions/format-files@test/format-trial
               with:
                   files: ${{ inputs.files }}
                   write: true
@@ -79,14 +79,14 @@ jobs:
 
             - name: 🎨 Format .NET Project
               if: inputs.dotnet-project != ''
-              uses: grovegs/actions/.github/actions/format-dotnet@v1
+              uses: grovegs/actions/.github/actions/format-dotnet@test/format-trial
               with:
                   project: ${{ inputs.dotnet-project }}
                   write: true
 
             - name: 🎨 Format Unity Project
               if: inputs.unity-project != ''
-              uses: grovegs/actions/.github/actions/format-dotnet@v1
+              uses: grovegs/actions/.github/actions/format-dotnet@test/format-trial
               with:
                   project: ${{ inputs.unity-project }}
                   folders: Assets/Project*
@@ -94,7 +94,7 @@ jobs:
 
             - name: 🎨 Format Unity Package
               if: inputs.unity-package != ''
-              uses: grovegs/actions/.github/actions/format-dotnet@v1
+              uses: grovegs/actions/.github/actions/format-dotnet@test/format-trial
               with:
                   project: ${{ inputs.unity-package }}
                   folders: .

@@ -1,0 +1,19 @@
+name: Trial
+on:
+  push:
+    branches: [test/format-trial]
+jobs:
+  project:
+    name: Project
+    uses: ./.github/workflows/project-format.yml
+    with:
+      files: "sandbox/*.json"
+      unity-project: sandbox/UnityApplication
+      global-json-file: sandbox/ConsoleApplication/global.json
+  package:
+    name: Package
+    uses: ./.github/workflows/package-format.yml
+    with:
+      dotnet-project: sandbox/ConsoleApplication
+      unity-package: sandbox/UnityApplication/Packages/com.test.package
+      global-json-file: sandbox/ConsoleApplication/global.json
