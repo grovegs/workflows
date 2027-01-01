@@ -196,7 +196,14 @@ jobs:
 
     checks-passed:
         name: Checks Passed
-        needs: [find-changes, check-unity-meta-files, check-agent-skills, test-package, test-project]
+        needs:
+            [
+                find-changes,
+                check-unity-meta-files,
+                check-agent-skills,
+                test-package,
+                test-project,
+            ]
         if: always()
         runs-on: ${{ inputs.runs-on }}
 
