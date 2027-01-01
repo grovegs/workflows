@@ -1,4 +1,4 @@
-name: 🎨 Format Project
+name: 🎨 Check Project Format
 
 on:
     workflow_call:
@@ -49,7 +49,7 @@ env:
 
 jobs:
     format-files:
-        name: Format Files
+        name: Check Files Format
         if: inputs.files != ''
         runs-on: ${{ inputs.runs-on }}
 
@@ -57,13 +57,13 @@ jobs:
             - name: 📂 Checkout Code
               uses: actions/checkout@v7
 
-            - name: 🎨 Format Files
+            - name: 🔎 Check Files Format
               uses: grovegs/actions/.github/actions/format-files@v1
               with:
                   files: ${{ inputs.files }}
 
     format-dotnet:
-        name: Format .NET
+        name: Check .NET Format
         if: inputs.dotnet-project != ''
         runs-on: ${{ inputs.runs-on }}
         strategy:
@@ -80,13 +80,13 @@ jobs:
               with:
                   global-json-file: ${{ inputs.global-json-file }}
 
-            - name: 🎨 Format .NET Project
+            - name: 🔎 Check .NET Project Format
               uses: grovegs/actions/.github/actions/format-dotnet@v1
               with:
                   project: ${{ matrix.project }}
 
     format-unity:
-        name: Format Unity
+        name: Check Unity Format
         if: inputs.unity-project != '' && inputs.unity-format-folders != ''
         runs-on: ${{ inputs.runs-on }}
         strategy:
@@ -105,7 +105,7 @@ jobs:
               with:
                   global-json-file: ${{ inputs.global-json-file }}
 
-            - name: 🎨 Format Unity Project
+            - name: 🔎 Check Unity Project Format
               uses: grovegs/actions/.github/actions/format-dotnet@v1
               with:
                   project: ${{ matrix.project }}

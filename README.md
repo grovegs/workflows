@@ -287,7 +287,7 @@ The release workflows take a single path.
 - Secrets:
   - `unity-email`, `unity-password`, `unity-license-key` - Unity license for the Unity tests, returned when they end
 
-**project-format.yml** - Format game project code
+**project-format.yml** - Check the format of game project code
 
 - Inputs:
   - `files` - File patterns whose format is checked with Prettier
@@ -309,6 +309,14 @@ The release workflows take a single path.
   - `tests-runs-on` - Runner for the tests. Empty uses `runs-on`
   - `test-paths` - File patterns, one per line, such as `src/**`. On a pull request the tests run only when a changed file matches one. Format checks always run
 - Secrets: the same as `project-tests.yml`
+
+### Pull Request Workflows
+
+**pull-request-format.yml** - Format the code of a pull request and commit the result to its branch
+
+- Pass the same `files`, `dotnet-project`, `unity-project`, `unity-format-folders` and `global-json-file` as to the checks
+- Commits as `style: format code` with the GitHub App, so the checks run again on the new commit. Skips pull requests from forks
+- Secrets: `client-id`, `app-private-key` - GitHub App with write access to contents
 
 ### Package Workflows
 
@@ -340,7 +348,7 @@ The release workflows take a single path.
   - `dotnet-test-project` - Path to .NET test project
   - `global-json-file` - Path to global.json
 
-**package-format.yml** - Format package code
+**package-format.yml** - Check the format of package code
 
 - Inputs:
   - `files` - File patterns whose format is checked with Prettier
@@ -497,24 +505,34 @@ jobs:
       global-json-file: global.json
 ```
 
-### Code Formatting on Push
+### Code Formatting on Pull Requests
+
+The checks only report files that are not formatted. This workflow fixes them and commits the result to the pull request:
 
 ```yaml
-name: Format
+name: 🎨 Format
 
 on:
-  push:
-    branches: [main, develop]
+  pull_request:
+
+concurrency:
+  group: format-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   format:
-    uses: grovegs/workflows/.github/workflows/project-format.yml@v2
+    name: Format Pull Request
+    uses: grovegs/workflows/.github/workflows/pull-request-format.yml@v2
     with:
+      files: "**/*.{json,md}"
       dotnet-project: src/MyProject
       global-json-file: global.json
+    secrets:
+      client-id: ${{ secrets.CLIENT_ID }}
+      app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
 ```
 
 ## Configuration Files
