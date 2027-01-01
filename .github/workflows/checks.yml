@@ -50,15 +50,18 @@ jobs:
               with:
                   files: "**/*.{yml,yaml}"
                   ignore-path: ".gitignore"
+                  write: false
 
             - name: 🔎 Check JSON Files Format
               uses: grovegs/actions/.github/actions/format-files@v1
               with:
                   files: "**/*.json"
                   ignore-path: ".gitignore"
+                  write: false
 
             - name: 🔎 Check Markdown Files Format
               uses: grovegs/actions/.github/actions/format-files@v1
               with:
                   files: "**/*.md"
                   ignore-path: ".gitignore"
+                  write: false

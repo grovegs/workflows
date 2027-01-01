@@ -287,17 +287,17 @@ The release workflows take a single path.
 - Secrets:
   - `unity-email`, `unity-password`, `unity-license-key` - Unity license for the Unity tests, returned when they end
 
-**project-format.yml** - Check the format of game project code
+**project-format.yml** - Format game project code
 
 - Inputs:
-  - `files` - File patterns whose format is checked with Prettier
+  - `files` - File patterns to format using Prettier
   - `dotnet-project` - Path to .NET project
   - `global-json-file` - Path to global.json
   - `agent-skills` - Directory to check for agent skills with a front matter that does not load, such as `.claude/skills`
   - `unity-project`, `unity-package-skills` - Unity project and the directory that holds the skills copied from its packages, such as `.claude/skills`. With both, the copies are synced again and the check fails when they differ from what is checked in or come from a package version that is no longer installed
-  - `unity-format-folders` - Folders in `unity-project` whose C# format is checked, such as `Assets/Project*`. It checks spacing, line endings and encoding by the project's `.editorconfig`, without a `.csproj`, and needs `global-json-file`. Off when empty
+  - `unity-format-folders` - Folders in `unity-project` whose C# is formatted, such as `Assets/Project*`. It covers spacing, line endings and encoding by the project's `.editorconfig`, without a `.csproj`, and needs `global-json-file`. Off when empty
 
-**project-checks.yml** - Format checks and tests for a game project in one call
+**project-checks.yml** - Format, checks and tests for a game project in one call
 
 - Calls `project-format.yml` and `project-tests.yml`, so a repository needs one caller with one trigger for both
 - Ends with a `Checks Passed` job that fails when any other job failed or was cancelled, and passes when they passed or were skipped. Require this one check in a branch ruleset: its name is the caller's job name followed by `/ Checks Passed`, the same in every repository that names its caller job alike, whichever tests it runs. The caller must run on every pull request, without a `paths` filter, or the required check never reports; use `test-paths` to skip tests
@@ -305,18 +305,16 @@ The release workflows take a single path.
   - `files`, `dotnet-project`, `agent-skills`, `unity-package-skills`, `unity-format-folders` - Passed to `project-format.yml`, together with `unity-project` for the Unity checks
   - `dotnet-test-project`, `godot-project`, `unity-project` and the `unity-*` options - Passed to `project-tests.yml`. Tests only run for the ones that are given
   - `global-json-file` - Path to global.json
-  - `runs-on` - Runner for the format checks
+  - `runs-on` - Runner for the format
   - `tests-runs-on` - Runner for the tests. Empty uses `runs-on`
-  - `test-paths` - File patterns, one per line, such as `src/**`. On a pull request the tests run only when a changed file matches one. Format checks always run
+  - `test-paths` - File patterns, one per line, such as `src/**`. On a pull request the tests run only when a changed file matches one. The format always runs
 - Secrets: the same as `project-tests.yml`
 
-### Pull Request Workflows
+**format.yml** - Format code and commit the result to the pull request
 
-**format.yml** - Format the code of a pull request and commit the result to its branch
-
-- Pass the same `files`, `dotnet-project`, `unity-project`, `unity-format-folders` and `global-json-file` as to the checks
-- Commits as `style: format code` with the GitHub App, so the checks run again on the new commit. Skips pull requests from forks
-- Secrets: `client-id`, `app-private-key` - GitHub App with write access to contents
+- Called by `project-format.yml` and `package-format.yml`, see [Code Formatting](#code-formatting)
+- Outputs:
+  - `committed` - Whether the format was committed, so that the jobs after it can leave the work to the run on the new commit
 
 ### Package Workflows
 
@@ -348,16 +346,16 @@ The release workflows take a single path.
   - `dotnet-test-project` - Path to .NET test project
   - `global-json-file` - Path to global.json
 
-**package-format.yml** - Check the format of package code
+**package-format.yml** - Format package code
 
 - Inputs:
-  - `files` - File patterns whose format is checked with Prettier
+  - `files` - File patterns to format using Prettier
   - `dotnet-project` - Path to .NET project
   - `global-json-file` - Path to global.json
   - `unity-package` - Path to a Unity package to check for missing and orphaned `.meta` files. Unity ignores files without a `.meta` in git packages
 - Agent skills are always checked: every `SKILL.md` in the repository must have a front matter that loads. A repository without skills passes
 
-**package-checks.yml** - Format checks and tests for a package in one call
+**package-checks.yml** - Format, checks and tests for a package in one call
 
 - Calls `package-format.yml`, `package-tests.yml` and `project-tests.yml`, so a repository needs one caller with one trigger for all of them
 - Ends with a `Checks Passed` job that fails when any other job failed or was cancelled, and passes when they passed or were skipped. Require this one check in a branch ruleset: its name is the caller's job name followed by `/ Checks Passed`, the same in every repository that names its caller job alike, whichever tests it runs. The caller must run on every pull request, without a `paths` filter, or the required check never reports; use `test-paths` to skip tests
@@ -366,10 +364,10 @@ The release workflows take a single path.
   - `dotnet-test-project` - .NET test project, passed to `package-tests.yml`
   - `godot-project`, `unity-project` and the `unity-*` options - Sandbox project that runs the engine tests, passed to `project-tests.yml`. Leave them out for a package that has none, such as a public package that must not use a Unity license
   - `global-json-file` - Path to global.json
-  - `runs-on` - Runner for the format checks and the .NET tests
+  - `runs-on` - Runner for the format and the .NET tests
   - `tests-runs-on` - Runner for the Godot and Unity tests. Empty uses `runs-on`
-  - `test-paths` - File patterns, one per line, such as `src/**`. On a pull request the tests run only when a changed file matches one. Format checks always run
-- Secrets: the same as `project-tests.yml`, only needed for Unity tests
+  - `test-paths` - File patterns, one per line, such as `src/**`. On a pull request the tests run only when a changed file matches one. The format always runs
+- Secrets: the same as `project-tests.yml`, only `client-id` and `app-private-key` are needed without Unity tests
 
 ```yaml
 on:
@@ -505,27 +503,25 @@ jobs:
       global-json-file: global.json
 ```
 
-### Code Formatting on Pull Requests
+### Code Formatting
 
-The checks only report files that are not formatted. This workflow fixes them and commits the result to the pull request:
+`project-checks.yml` and `package-checks.yml` format the code of a pull request before the tests run, and commit the result to its branch as `style: format code`. The workflow then runs again on the new commit. Pass the GitHub App secrets, and cancel the run that the new commit replaces:
 
 ```yaml
-name: 🎨 Format
-
 on:
   pull_request:
 
 concurrency:
-  group: format-${{ github.ref }}
+  group: checks-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  format:
-    name: Format Pull Request
-    uses: grovegs/workflows/.github/workflows/format.yml@v2
+  checks:
+    name: Check Package
+    uses: grovegs/workflows/.github/workflows/package-checks.yml@v2
     with:
       files: "**/*.{json,md}"
       dotnet-project: src/MyProject
@@ -534,6 +530,8 @@ jobs:
       client-id: ${{ secrets.CLIENT_ID }}
       app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
 ```
+
+Where it cannot commit, which is a push, a pull request from a fork or a caller without the secrets, it fails when a file is not formatted. Files in `.github/workflows` need the `workflows` permission of the GitHub App.
 
 ## Configuration Files
 

@@ -1,4 +1,4 @@
-name: 🎨 Check Package Format
+name: 🎨 Format Package
 
 on:
     workflow_call:
@@ -9,7 +9,7 @@ on:
                 type: string
                 default: "ubuntu-latest"
             files:
-                description: File patterns whose format is checked with Prettier such as **/*.{yml,yaml,json,md,sh}
+                description: File patterns to format using Prettier such as **/*.{yml,yaml,json,md,sh}
                 required: false
                 type: string
                 default: ""
@@ -28,47 +28,34 @@ on:
                 required: false
                 type: string
                 default: ""
+        outputs:
+            committed:
+                description: Set to true when the format was committed, which starts the workflow again on the new commit
+                value: ${{ jobs.format.outputs.committed }}
+        secrets:
+            client-id:
+                description: GitHub App client ID for generating a token that commits the format to the pull request
+                required: false
+            app-private-key:
+                description: GitHub App private key for generating a token that commits the format to the pull request
+                required: false
 
 env:
     GITHUB_TOKEN: ${{ github.token }}
 
 jobs:
-    format-files:
-        name: Check Files Format
-        if: inputs.files != ''
-        runs-on: ${{ inputs.runs-on }}
-
-        steps:
-            - name: 📂 Checkout Code
-              uses: actions/checkout@v7
-
-            - name: 🔎 Check Files Format
-              uses: grovegs/actions/.github/actions/format-files@v1
-              with:
-                  files: ${{ inputs.files }}
-
-    format-dotnet:
-        name: Check .NET Format
-        if: inputs.dotnet-project != ''
-        runs-on: ${{ inputs.runs-on }}
-        strategy:
-            fail-fast: false
-            matrix:
-                project: ${{ fromJSON(startsWith(inputs.dotnet-project, '[') && inputs.dotnet-project || format('["{0}"]', inputs.dotnet-project)) }}
-
-        steps:
-            - name: 📂 Checkout Code
-              uses: actions/checkout@v7
-
-            - name: 🔧 Setup .NET
-              uses: grovegs/actions/.github/actions/setup-dotnet@v1
-              with:
-                  global-json-file: ${{ inputs.global-json-file }}
-
-            - name: 🔎 Check .NET Project Format
-              uses: grovegs/actions/.github/actions/format-dotnet@v1
-              with:
-                  project: ${{ matrix.project }}
+    format:
+        name: Format
+        if: inputs.files != '' || inputs.dotnet-project != ''
+        uses: ./.github/workflows/format.yml
+        with:
+            runs-on: ${{ inputs.runs-on }}
+            files: ${{ inputs.files }}
+            dotnet-project: ${{ inputs.dotnet-project }}
+            global-json-file: ${{ inputs.global-json-file }}
+        secrets:
+            client-id: ${{ secrets.client-id }}
+            app-private-key: ${{ secrets.app-private-key }}
 
     check-unity-meta-files:
         name: Check Unity Meta Files

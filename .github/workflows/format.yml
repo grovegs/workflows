@@ -14,12 +14,12 @@ on:
                 type: string
                 default: ""
             dotnet-project:
-                description: Path to the .NET project to format such as "src/Core". Needs global-json-file
+                description: Path to the .NET project to format such as "src/Core", or a JSON list of them. Needs global-json-file
                 required: false
                 type: string
                 default: ""
             unity-project:
-                description: Path to the Unity project that holds unity-format-folders such as "projects/UnityGame"
+                description: Path to the Unity project that holds unity-format-folders such as "projects/UnityGame", or a JSON list of them
                 required: false
                 type: string
                 default: ""
@@ -33,13 +33,17 @@ on:
                 required: false
                 type: string
                 default: ""
+        outputs:
+            committed:
+                description: Set to true when the format was committed, which starts the workflow again on the new commit
+                value: ${{ jobs.format.outputs.committed }}
         secrets:
             client-id:
                 description: GitHub App client ID for generating a token that pushes the commit
-                required: true
+                required: false
             app-private-key:
                 description: GitHub App private key for generating a token that pushes the commit
-                required: true
+                required: false
 
 env:
     GITHUB_TOKEN: ${{ github.token }}
@@ -47,15 +51,16 @@ env:
 jobs:
     format:
         name: Format Code
-        # A fork has no access to the secrets, and its branch is not ours to change.
-        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         runs-on: ${{ inputs.runs-on }}
+        outputs:
+            committed: ${{ steps.commit.outputs.committed }}
 
         steps:
             - name: 📂 Checkout Code
               uses: actions/checkout@v7
               with:
-                  ref: ${{ github.head_ref || github.ref_name }}
+                  # The branch itself and not its merge with main, so that the commit can go on top of it.
+                  ref: ${{ github.event.pull_request.head.sha || github.sha }}
                   lfs: false
                   persist-credentials: false
 
@@ -90,6 +95,9 @@ jobs:
             - name: 🔎 Find Changes
               id: changes
               shell: bash
+              env:
+                  IS_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+                  CLIENT_ID: ${{ secrets.client-id }}
               run: |
                   set -euo pipefail
 
@@ -99,9 +107,20 @@ jobs:
                   fi
 
                   git diff --stat
+
+                  if [ "${IS_BRANCH}" != "true" ] || [ -z "${CLIENT_ID}" ]; then
+                      echo "::error::The files above are not formatted. They are only fixed here on a pull request from this repository, when the caller passes the client-id and app-private-key secrets"
+                      exit 1
+                  fi
+
+                  if [ "$(git log -1 --format=%s)" = "style: format code" ]; then
+                      echo "::error::The files above change again after they were formatted, so the formatters disagree"
+                      exit 1
+                  fi
+
                   echo "found=true" >> "${GITHUB_OUTPUT}"
 
-            # A push with the GitHub token starts no workflow, so the checks would never run on the new commit.
+            # A push with the GitHub token starts no workflow, so nothing would run on the new commit.
             - name: 🔑 Generate App Token
               id: app-token
               if: steps.changes.outputs.found == 'true'
@@ -112,23 +131,18 @@ jobs:
                   permission-contents: write
 
             - name: 💾 Commit Format
+              id: commit
               if: steps.changes.outputs.found == 'true'
               shell: bash
               env:
                   APP_TOKEN: ${{ steps.app-token.outputs.token }}
-                  BRANCH: ${{ github.head_ref || github.ref_name }}
+                  BRANCH: ${{ github.head_ref }}
               run: |
                   set -euo pipefail
 
-                  MESSAGE="style: format code"
-
-                  if [ "$(git log -1 --format=%s)" = "${MESSAGE}" ]; then
-                      echo "::error::The files change again after they were formatted, so the formatters disagree"
-                      exit 1
-                  fi
-
                   git config user.name "github-actions[bot]"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  git commit --quiet --all --message "${MESSAGE}"
+                  git commit --quiet --all --message "style: format code"
                   git push "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+                  echo "committed=true" >> "${GITHUB_OUTPUT}"
                   echo "::notice::Committed the format to ${BRANCH}"

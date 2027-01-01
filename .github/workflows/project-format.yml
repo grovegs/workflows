@@ -1,4 +1,4 @@
-name: 🎨 Check Project Format
+name: 🎨 Format Project
 
 on:
     workflow_call:
@@ -9,7 +9,7 @@ on:
                 type: string
                 default: "ubuntu-latest"
             files:
-                description: File patterns whose format is checked with Prettier such as **/*.{yml,yaml,json,md,sh}
+                description: File patterns to format using Prettier such as **/*.{yml,yaml,json,md,sh}
                 required: false
                 type: string
                 default: ""
@@ -29,7 +29,7 @@ on:
                 type: string
                 default: ""
             unity-project:
-                description: Path to the Unity project whose C# format and copied package skills are checked, such as "projects/UnityGame", or a JSON list of them
+                description: Path to the Unity project whose C# is formatted and whose copied package skills are checked, such as "projects/UnityGame", or a JSON list of them
                 required: false
                 type: string
                 default: ""
@@ -39,77 +39,40 @@ on:
                 type: string
                 default: ""
             unity-format-folders:
-                description: Space-separated list of folders in the Unity project whose C# format is checked, such as Assets/Project*. Needs global-json-file. Empty skips the check
+                description: Space-separated list of folders in the Unity project whose C# is formatted, such as Assets/Project*. Needs global-json-file. Empty skips them
                 required: false
                 type: string
                 default: ""
+        outputs:
+            committed:
+                description: Set to true when the format was committed, which starts the workflow again on the new commit
+                value: ${{ jobs.format.outputs.committed }}
+        secrets:
+            client-id:
+                description: GitHub App client ID for generating a token that commits the format to the pull request
+                required: false
+            app-private-key:
+                description: GitHub App private key for generating a token that commits the format to the pull request
+                required: false
 
 env:
     GITHUB_TOKEN: ${{ github.token }}
 
 jobs:
-    format-files:
-        name: Check Files Format
-        if: inputs.files != ''
-        runs-on: ${{ inputs.runs-on }}
-
-        steps:
-            - name: 📂 Checkout Code
-              uses: actions/checkout@v7
-
-            - name: 🔎 Check Files Format
-              uses: grovegs/actions/.github/actions/format-files@v1
-              with:
-                  files: ${{ inputs.files }}
-
-    format-dotnet:
-        name: Check .NET Format
-        if: inputs.dotnet-project != ''
-        runs-on: ${{ inputs.runs-on }}
-        strategy:
-            fail-fast: false
-            matrix:
-                project: ${{ fromJSON(startsWith(inputs.dotnet-project, '[') && inputs.dotnet-project || format('["{0}"]', inputs.dotnet-project)) }}
-
-        steps:
-            - name: 📂 Checkout Code
-              uses: actions/checkout@v7
-
-            - name: 🔧 Setup .NET
-              uses: grovegs/actions/.github/actions/setup-dotnet@v1
-              with:
-                  global-json-file: ${{ inputs.global-json-file }}
-
-            - name: 🔎 Check .NET Project Format
-              uses: grovegs/actions/.github/actions/format-dotnet@v1
-              with:
-                  project: ${{ matrix.project }}
-
-    format-unity:
-        name: Check Unity Format
-        if: inputs.unity-project != '' && inputs.unity-format-folders != ''
-        runs-on: ${{ inputs.runs-on }}
-        strategy:
-            fail-fast: false
-            matrix:
-                project: ${{ fromJSON(startsWith(inputs.unity-project, '[') && inputs.unity-project || format('["{0}"]', inputs.unity-project)) }}
-
-        steps:
-            - name: 📂 Checkout Code
-              uses: actions/checkout@v7
-              with:
-                  lfs: false
-
-            - name: 🔧 Setup .NET
-              uses: grovegs/actions/.github/actions/setup-dotnet@v1
-              with:
-                  global-json-file: ${{ inputs.global-json-file }}
-
-            - name: 🔎 Check Unity Project Format
-              uses: grovegs/actions/.github/actions/format-dotnet@v1
-              with:
-                  project: ${{ matrix.project }}
-                  folders: ${{ inputs.unity-format-folders }}
+    format:
+        name: Format
+        if: inputs.files != '' || inputs.dotnet-project != '' || inputs.unity-format-folders != ''
+        uses: ./.github/workflows/format.yml
+        with:
+            runs-on: ${{ inputs.runs-on }}
+            files: ${{ inputs.files }}
+            dotnet-project: ${{ inputs.dotnet-project }}
+            unity-project: ${{ inputs.unity-project }}
+            unity-format-folders: ${{ inputs.unity-format-folders }}
+            global-json-file: ${{ inputs.global-json-file }}
+        secrets:
+            client-id: ${{ secrets.client-id }}
+            app-private-key: ${{ secrets.app-private-key }}
 
     check-agent-skills:
         name: Check Agent Skills

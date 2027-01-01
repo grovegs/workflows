@@ -14,7 +14,7 @@ on:
                 type: string
                 default: ""
             files:
-                description: File patterns whose format is checked with Prettier such as **/*.{yml,yaml,json,md,sh}
+                description: File patterns to format using Prettier such as **/*.{yml,yaml,json,md,sh}
                 required: false
                 type: string
                 default: ""
@@ -54,7 +54,7 @@ on:
                 type: string
                 default: ""
             unity-format-folders:
-                description: Space-separated list of folders in the Unity project whose C# format is checked, such as Assets/Project*. Needs global-json-file. Empty skips the check
+                description: Space-separated list of folders in the Unity project whose C# is formatted, such as Assets/Project*. Needs global-json-file. Empty skips them
                 required: false
                 type: string
                 default: ""
@@ -99,10 +99,10 @@ on:
                 description: The Unity license serial key, returned when the tests end
                 required: false
             client-id:
-                description: GitHub App client ID for generating a token that reads the owner's private Git packages
+                description: GitHub App client ID for generating a token that commits the format and reads the owner's private Git packages
                 required: false
             app-private-key:
-                description: GitHub App private key for generating a token that reads the owner's private Git packages
+                description: GitHub App private key for generating a token that commits the format and reads the owner's private Git packages
                 required: false
 
 jobs:
@@ -163,11 +163,15 @@ jobs:
             unity-project: ${{ inputs.unity-project }}
             unity-package-skills: ${{ inputs.unity-package-skills }}
             unity-format-folders: ${{ inputs.unity-format-folders }}
+        secrets:
+            client-id: ${{ secrets.client-id }}
+            app-private-key: ${{ secrets.app-private-key }}
 
     test:
         name: Test
-        needs: find-changes
-        if: needs.find-changes.outputs.tests == 'true' && (inputs.dotnet-test-project != '' || inputs.godot-project != '' || inputs.unity-project != '')
+        needs: [find-changes, format]
+        # When the format was committed, the tests run on the new commit instead.
+        if: ${{ !cancelled() && needs.format.outputs.committed != 'true' && needs.find-changes.outputs.tests == 'true' && (inputs.dotnet-test-project != '' || inputs.godot-project != '' || inputs.unity-project != '') }}
         uses: ./.github/workflows/project-tests.yml
         with:
             runs-on: ${{ inputs.tests-runs-on || inputs.runs-on }}

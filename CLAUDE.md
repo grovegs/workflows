@@ -29,7 +29,7 @@ Unified workflows for both Godot and Unity game projects:
 
 - **Release**: `project-release.yml` - Builds Android/iOS releases, publishes to Firebase/GitHub/TestFlight/Google Play
 - **Testing**: `project-tests.yml` - Runs .NET unit tests and engine-specific tests
-- **Formatting**: `project-format.yml` - Checks the format of C# code and project files
+- **Formatting**: `project-format.yml` - Formats C# code and project files through `format.yml`, which commits the result to the pull request
 - **Checks**: `project-checks.yml` - Calls the format and test workflows from one caller
 
 Each path input takes one project, or a JSON list such as `'["tests/A.Tests", "tests/B.Tests"]'` that runs one job for each:
@@ -44,15 +44,11 @@ Key requirements:
 - **Unity projects**: Unity license credentials and platform-specific signing certificates
 - Separate test projects for unit testing
 
-### Pull Request Workflows
-
-- **Formatting**: `format.yml` - Formats the code of a pull request and commits the result to its branch. The checks never change a file
-
 ### Package Workflows
 
 - **Release**: `package-release.yml` - Builds .NET, Godot and Unity packages, publishes to GitHub Packages, nuget.org and GitHub releases
 - **Testing**: `package-tests.yml` - Runs .NET unit tests
-- **Formatting**: `package-format.yml` - Checks the format of C# code for .NET and Godot projects
+- **Formatting**: `package-format.yml` - Formats C# code for .NET and Godot projects the same way
 - **Checks**: `package-checks.yml` - Calls the format and test workflows from one caller
 
 Each workflow handles a single package:
