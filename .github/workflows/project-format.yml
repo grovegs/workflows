@@ -19,12 +19,7 @@ on:
                 type: string
                 default: ""
             unity-project:
-                description: Path to the Unity project that holds unity-format-folders such as "projects/UnityGame", or a JSON list of them
-                required: false
-                type: string
-                default: ""
-            unity-format-folders:
-                description: Space-separated list of folders in the Unity project whose C# is formatted, such as Assets/Project*. Needs global-json-file
+                description: Path to the Unity project whose own C#, in Assets/Project*, is formatted such as "projects/UnityGame", or a JSON list of them. Needs global-json-file
                 required: false
                 type: string
                 default: ""
@@ -54,7 +49,6 @@ jobs:
             files: ${{ inputs.files }}
             dotnet-project: ${{ inputs.dotnet-project }}
             unity-project: ${{ inputs.unity-project }}
-            unity-format-folders: ${{ inputs.unity-format-folders }}
             global-json-file: ${{ inputs.global-json-file }}
         secrets:
             client-id: ${{ secrets.client-id }}

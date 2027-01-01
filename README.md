@@ -293,7 +293,7 @@ The release workflows take a single path.
 - Inputs:
   - `files` - File patterns to format using Prettier
   - `dotnet-project` - Path to .NET project or solution. Every project in the solution is formatted, tests included
-  - `unity-project`, `unity-format-folders` - Unity project and the folders in it whose C# is formatted, such as `Assets/Project*`. It covers spacing, line endings and encoding by the `.editorconfig`, without a `.csproj`
+  - `unity-project` - Path to Unity project. Its own C# is formatted, which is every folder that matches `Assets/Project*`, and third-party code is left alone. It covers spacing, line endings and encoding by the `.editorconfig`, without a `.csproj`
   - `global-json-file` - Path to global.json, needed for C#
 - Outputs:
   - `committed` - Whether the format was committed, which starts the workflow again on the new commit

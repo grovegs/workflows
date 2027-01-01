@@ -35,7 +35,6 @@ jobs:
             files: "sandbox/**/*.json"
             dotnet-project: '["sandbox/ConsoleApplication", "sandbox/GodotApplication"]'
             unity-project: sandbox/UnityApplication
-            unity-format-folders: Assets/Scripts*
             global-json-file: sandbox/ConsoleApplication/global.json
 
     test-package-format:
