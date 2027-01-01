@@ -13,6 +13,7 @@ This is Grove Games' collection of reusable GitHub Actions workflows for buildin
 - `.github/workflows/` - Main reusable workflow definitions
   - `project-*` - Unified workflows for Godot and Unity game projects
   - `package-*` - Unified workflows for .NET and Godot packages
+  - `format.yml` - Formats a pull request and commits the result to its branch. Callers run it before the checks
   - `release.yml` - Main release orchestration workflow
   - `tests.yml` - Automated testing of workflows using sandbox applications
 
@@ -29,8 +30,7 @@ Unified workflows for both Godot and Unity game projects:
 
 - **Release**: `project-release.yml` - Builds Android/iOS releases, publishes to Firebase/GitHub/TestFlight/Google Play
 - **Testing**: `project-tests.yml` - Runs .NET unit tests and engine-specific tests
-- **Formatting**: `project-format.yml` - Formats C# code and project files through `format.yml`, which commits the result to the pull request
-- **Checks**: `project-checks.yml` - Calls the format and test workflows from one caller
+- **Checks**: `project-checks.yml` - Runs the checks and the test workflows. Never formats
 
 Each path input takes one project, or a JSON list such as `'["tests/A.Tests", "tests/B.Tests"]'` that runs one job for each:
 
@@ -48,12 +48,11 @@ Key requirements:
 
 - **Release**: `package-release.yml` - Builds .NET, Godot and Unity packages, publishes to GitHub Packages, nuget.org and GitHub releases
 - **Testing**: `package-tests.yml` - Runs .NET unit tests
-- **Formatting**: `package-format.yml` - Formats C# code for .NET and Godot projects the same way
-- **Checks**: `package-checks.yml` - Calls the format and test workflows from one caller
+- **Checks**: `package-checks.yml` - Runs the checks and the test workflows. Never formats
 
 Each workflow handles a single package:
 
-- `dotnet-project` - .NET project path to build, format or package
+- `dotnet-project` - .NET project path to build or package
 - `godot-addon` - Godot addon path to package
 - `unity-package` - Unity package path to package
 

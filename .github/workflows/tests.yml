@@ -28,29 +28,20 @@ jobs:
             godot-project: sandbox/GodotApplication
             global-json-file: sandbox/GodotApplication/global.json
 
-    test-package-format:
-        name: Test Package Format
-        uses: ./.github/workflows/package-format.yml
+    test-format:
+        name: Test Format
+        uses: ./.github/workflows/format.yml
         with:
-            dotnet-project: sandbox/ConsoleApplication
-            global-json-file: sandbox/ConsoleApplication/global.json
-            unity-package: sandbox/UnityApplication/Packages/com.test.package
-
-    test-project-format:
-        name: Test Project Format
-        uses: ./.github/workflows/project-format.yml
-        with:
-            dotnet-project: sandbox/ConsoleApplication
-            global-json-file: sandbox/ConsoleApplication/global.json
+            files: "sandbox/**/*.json"
+            dotnet-project: '["sandbox/ConsoleApplication", "sandbox/GodotApplication"]'
             unity-project: sandbox/UnityApplication
-            unity-package-skills: sandbox/UnityApplication/.claude/skills
             unity-format-folders: Assets/Scripts*
+            global-json-file: sandbox/ConsoleApplication/global.json
 
     test-package-checks:
         name: Test Package Checks
         uses: ./.github/workflows/package-checks.yml
         with:
-            dotnet-project: sandbox/ConsoleApplication
             dotnet-test-project: '["sandbox/ConsoleApplication"]'
             global-json-file: sandbox/ConsoleApplication/global.json
             unity-package: sandbox/UnityApplication/Packages/com.test.package
@@ -62,12 +53,21 @@ jobs:
         name: Test Project Checks
         uses: ./.github/workflows/project-checks.yml
         with:
-            dotnet-project: sandbox/ConsoleApplication
             godot-project: sandbox/GodotApplication
             global-json-file: sandbox/GodotApplication/global.json
             test-paths: |
                 sandbox/**
                 .github/workflows/**
+
+    # Without a Unity license here, so the paths skip the Unity tests, which only works on a pull request.
+    test-package-skills:
+        name: Test Package Skills
+        if: github.event_name == 'pull_request'
+        uses: ./.github/workflows/project-checks.yml
+        with:
+            unity-project: sandbox/UnityApplication
+            unity-package-skills: sandbox/UnityApplication/.claude/skills
+            test-paths: none
 
     test-package-release:
         name: Test Package Release

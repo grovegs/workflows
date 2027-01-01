@@ -96,7 +96,8 @@ jobs:
               id: changes
               shell: bash
               env:
-                  IS_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+                  EVENT_NAME: ${{ github.event_name }}
+                  IS_BRANCH: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
                   CLIENT_ID: ${{ secrets.client-id }}
               run: |
                   set -euo pipefail
@@ -108,8 +109,13 @@ jobs:
 
                   git diff --stat
 
+                  if [ "${EVENT_NAME}" != "pull_request" ]; then
+                      echo "::warning::The files above are not formatted. The next pull request formats them"
+                      exit 0
+                  fi
+
                   if [ "${IS_BRANCH}" != "true" ] || [ -z "${CLIENT_ID}" ]; then
-                      echo "::error::The files above are not formatted. They are only fixed here on a pull request from this repository, when the caller passes the client-id and app-private-key secrets"
+                      echo "::error::The files above are not formatted. They can only be fixed here when the pull request is not from a fork and the caller passes the client-id and app-private-key secrets"
                       exit 1
                   fi
 
