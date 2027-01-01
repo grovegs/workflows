@@ -1,0 +1,11 @@
+name: Trial
+on:
+  push:
+    branches: [test/format-trial]
+jobs:
+  format:
+    name: Format
+    uses: ./.github/workflows/format.yml
+    with:
+      dotnet-project: '["sandbox/Trial", "sandbox/ConsoleApplication", "sandbox/GodotApplication"]'
+      global-json-file: sandbox/ConsoleApplication/global.json

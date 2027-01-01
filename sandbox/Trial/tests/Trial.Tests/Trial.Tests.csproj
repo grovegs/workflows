@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../src/Trial/Trial.csproj" /><PackageReference Include="xunit" Version="2.9.2" /></ItemGroup>
+</Project>
