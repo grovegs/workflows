@@ -46,7 +46,7 @@ Key requirements:
 
 ### Pull Request Workflows
 
-- **Formatting**: `pull-request-format.yml` - Formats the code of a pull request and commits the result to its branch. The checks never change a file
+- **Formatting**: `format.yml` - Formats the code of a pull request and commits the result to its branch. The checks never change a file
 
 ### Package Workflows
 

@@ -1,64 +1,134 @@
 name: 🎨 Format Code
 
 on:
-    push:
-        branches:
-            - main
-            - develop
-    pull_request:
-        branches:
-            - main
-            - develop
+    workflow_call:
+        inputs:
+            runs-on:
+                description: The type of runner to use (ubuntu-latest, macos-latest, or self-hosted label)
+                required: false
+                type: string
+                default: "ubuntu-latest"
+            files:
+                description: File patterns to format using Prettier such as **/*.{yml,yaml,json,md,sh}
+                required: false
+                type: string
+                default: ""
+            dotnet-project:
+                description: Path to the .NET project to format such as "src/Core". Needs global-json-file
+                required: false
+                type: string
+                default: ""
+            unity-project:
+                description: Path to the Unity project that holds unity-format-folders such as "projects/UnityGame"
+                required: false
+                type: string
+                default: ""
+            unity-format-folders:
+                description: Space-separated list of folders in the Unity project whose C# is formatted, such as Assets/Project*. Needs global-json-file
+                required: false
+                type: string
+                default: ""
+            global-json-file:
+                description: The relative path to the global.json file to extract .NET version
+                required: false
+                type: string
+                default: ""
+        secrets:
+            client-id:
+                description: GitHub App client ID for generating a token that pushes the commit
+                required: true
+            app-private-key:
+                description: GitHub App private key for generating a token that pushes the commit
+                required: true
 
-permissions:
-    contents: read
+env:
+    GITHUB_TOKEN: ${{ github.token }}
 
 jobs:
-    format-dotnet:
-        name: Format .NET Files
-        runs-on: ubuntu-latest
+    format:
+        name: Format Code
+        # A fork has no access to the secrets, and its branch is not ours to change.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        runs-on: ${{ inputs.runs-on }}
 
         steps:
             - name: 📂 Checkout Code
               uses: actions/checkout@v7
+              with:
+                  ref: ${{ github.head_ref || github.ref_name }}
+                  lfs: false
+                  persist-credentials: false
+
+            - name: 🎨 Format Files
+              if: inputs.files != ''
+              uses: grovegs/actions/.github/actions/format-files@v1
+              with:
+                  files: ${{ inputs.files }}
+                  write: true
 
             - name: 🔧 Setup .NET
+              if: inputs.dotnet-project != '' || inputs.unity-format-folders != ''
               uses: grovegs/actions/.github/actions/setup-dotnet@v1
               with:
-                  global-json-file: sandbox/ConsoleApplication/global.json
+                  global-json-file: ${{ inputs.global-json-file }}
 
-            - name: 🎨 Format .NET ConsoleApplication
+            - name: 🎨 Format .NET Project
+              if: inputs.dotnet-project != ''
               uses: grovegs/actions/.github/actions/format-dotnet@v1
               with:
-                  project: sandbox/ConsoleApplication
+                  project: ${{ inputs.dotnet-project }}
+                  write: true
 
-            - name: 🎨 Format .NET GodotApplication
+            - name: 🎨 Format Unity Project
+              if: inputs.unity-format-folders != ''
               uses: grovegs/actions/.github/actions/format-dotnet@v1
               with:
-                  project: sandbox/GodotApplication
+                  project: ${{ inputs.unity-project }}
+                  folders: ${{ inputs.unity-format-folders }}
+                  write: true
 
-    format-files:
-        name: Format Files
-        runs-on: ubuntu-latest
+            - name: 🔎 Find Changes
+              id: changes
+              shell: bash
+              run: |
+                  set -euo pipefail
 
-        steps:
-            - name: 📂 Checkout Code
-              uses: actions/checkout@v7
+                  if git diff --quiet; then
+                      echo "::notice::Every file is formatted"
+                      exit 0
+                  fi
 
-            - name: 🎨 Format YAML Files
-              uses: grovegs/actions/.github/actions/format-files@v1
+                  git diff --stat
+                  echo "found=true" >> "${GITHUB_OUTPUT}"
+
+            # A push with the GitHub token starts no workflow, so the checks would never run on the new commit.
+            - name: 🔑 Generate App Token
+              id: app-token
+              if: steps.changes.outputs.found == 'true'
+              uses: actions/create-github-app-token@v3
               with:
-                  files: "**/*.{yml,yaml}"
-                  ignore-path: ".gitignore"
+                  client-id: ${{ secrets.client-id }}
+                  private-key: ${{ secrets.app-private-key }}
+                  permission-contents: write
 
-            - name: 🎨 Format JSON Files
-              uses: grovegs/actions/.github/actions/format-files@v1
-              with:
-                  files: "**/*.json"
-                  ignore-path: ".gitignore"
+            - name: 💾 Commit Format
+              if: steps.changes.outputs.found == 'true'
+              shell: bash
+              env:
+                  APP_TOKEN: ${{ steps.app-token.outputs.token }}
+                  BRANCH: ${{ github.head_ref || github.ref_name }}
+              run: |
+                  set -euo pipefail
 
-            - name: 🎨 Format Markdown Files
-              uses: grovegs/actions/.github/actions/format-files@v1
-              with:
-                  files: "**/*.md"
-                  ignore-path: ".gitignore"
+                  MESSAGE="style: format code"
+
+                  if [ "$(git log -1 --format=%s)" = "${MESSAGE}" ]; then
+                      echo "::error::The files change again after they were formatted, so the formatters disagree"
+                      exit 1
+                  fi
+
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git commit --quiet --all --message "${MESSAGE}"
+                  git push "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
+                  echo "::notice::Committed the format to ${BRANCH}"

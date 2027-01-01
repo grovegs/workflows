@@ -312,7 +312,7 @@ The release workflows take a single path.
 
 ### Pull Request Workflows
 
-**pull-request-format.yml** - Format the code of a pull request and commit the result to its branch
+**format.yml** - Format the code of a pull request and commit the result to its branch
 
 - Pass the same `files`, `dotnet-project`, `unity-project`, `unity-format-folders` and `global-json-file` as to the checks
 - Commits as `style: format code` with the GitHub App, so the checks run again on the new commit. Skips pull requests from forks
@@ -525,7 +525,7 @@ permissions:
 jobs:
   format:
     name: Format Pull Request
-    uses: grovegs/workflows/.github/workflows/pull-request-format.yml@v2
+    uses: grovegs/workflows/.github/workflows/format.yml@v2
     with:
       files: "**/*.{json,md}"
       dotnet-project: src/MyProject
