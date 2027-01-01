@@ -29,12 +29,17 @@ on:
                 type: string
                 default: ""
             unity-project:
-                description: Path to the Unity project whose packages ship the copied skills such as "projects/UnityGame", or a JSON list of them
+                description: Path to the Unity project whose C# format and copied package skills are checked, such as "projects/UnityGame", or a JSON list of them
                 required: false
                 type: string
                 default: ""
             unity-package-skills:
                 description: Directory that holds the skills copied from the packages of the Unity project such as .claude/skills. Empty skips the check
+                required: false
+                type: string
+                default: ""
+            unity-format-folders:
+                description: Space-separated list of folders in the Unity project whose C# format is checked, such as Assets/Project*. Needs global-json-file. Empty skips the check
                 required: false
                 type: string
                 default: ""
@@ -79,6 +84,32 @@ jobs:
               uses: grovegs/actions/.github/actions/format-dotnet@v1
               with:
                   project: ${{ matrix.project }}
+
+    format-unity:
+        name: Format Unity
+        if: inputs.unity-project != '' && inputs.unity-format-folders != ''
+        runs-on: ${{ inputs.runs-on }}
+        strategy:
+            fail-fast: false
+            matrix:
+                project: ${{ fromJSON(startsWith(inputs.unity-project, '[') && inputs.unity-project || format('["{0}"]', inputs.unity-project)) }}
+
+        steps:
+            - name: 📂 Checkout Code
+              uses: actions/checkout@v7
+              with:
+                  lfs: false
+
+            - name: 🔧 Setup .NET
+              uses: grovegs/actions/.github/actions/setup-dotnet@v1
+              with:
+                  global-json-file: ${{ inputs.global-json-file }}
+
+            - name: 🎨 Format Unity Project
+              uses: grovegs/actions/.github/actions/format-dotnet@v1
+              with:
+                  project: ${{ matrix.project }}
+                  folders: ${{ inputs.unity-format-folders }}
 
     check-agent-skills:
         name: Check Agent Skills

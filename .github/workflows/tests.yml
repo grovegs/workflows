@@ -44,6 +44,7 @@ jobs:
             global-json-file: sandbox/ConsoleApplication/global.json
             unity-project: sandbox/UnityApplication
             unity-package-skills: sandbox/UnityApplication/.claude/skills
+            unity-format-folders: Assets/Scripts*
 
     test-package-checks:
         name: Test Package Checks

@@ -53,6 +53,11 @@ on:
                 required: false
                 type: string
                 default: ""
+            unity-format-folders:
+                description: Space-separated list of folders in the Unity project whose C# format is checked, such as Assets/Project*. Needs global-json-file. Empty skips the check
+                required: false
+                type: string
+                default: ""
             unity-path:
                 description: Custom directory for Unity installations (default /Applications/Unity on macOS, $HOME on Linux)
                 required: false
@@ -157,6 +162,7 @@ jobs:
             agent-skills: ${{ inputs.agent-skills }}
             unity-project: ${{ inputs.unity-project }}
             unity-package-skills: ${{ inputs.unity-package-skills }}
+            unity-format-folders: ${{ inputs.unity-format-folders }}
 
     test:
         name: Test
