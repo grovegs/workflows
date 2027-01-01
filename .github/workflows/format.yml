@@ -28,6 +28,11 @@ on:
                 required: false
                 type: string
                 default: ""
+            unity-package:
+                description: Path to the Unity package whose C# is formatted such as src/Core.Unity/Packages/com.example.core, or a JSON list of them. Needs global-json-file
+                required: false
+                type: string
+                default: ""
             global-json-file:
                 description: The relative path to the global.json file to extract .NET version
                 required: false
@@ -72,7 +77,7 @@ jobs:
                   write: true
 
             - name: 🔧 Setup .NET
-              if: inputs.dotnet-project != '' || inputs.unity-format-folders != ''
+              if: inputs.dotnet-project != '' || inputs.unity-format-folders != '' || inputs.unity-package != ''
               uses: grovegs/actions/.github/actions/setup-dotnet@v1
               with:
                   global-json-file: ${{ inputs.global-json-file }}
@@ -90,6 +95,14 @@ jobs:
               with:
                   project: ${{ inputs.unity-project }}
                   folders: ${{ inputs.unity-format-folders }}
+                  write: true
+
+            - name: 🎨 Format Unity Package
+              if: inputs.unity-package != ''
+              uses: grovegs/actions/.github/actions/format-dotnet@v1
+              with:
+                  project: ${{ inputs.unity-package }}
+                  folders: .
                   write: true
 
             - name: 🔎 Find Changes

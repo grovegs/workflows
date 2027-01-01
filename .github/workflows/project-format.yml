@@ -1,0 +1,61 @@
+name: 🎨 Format Project
+
+on:
+    workflow_call:
+        inputs:
+            runs-on:
+                description: The type of runner to use (ubuntu-latest, macos-latest, or self-hosted label)
+                required: false
+                type: string
+                default: "ubuntu-latest"
+            files:
+                description: File patterns to format using Prettier such as **/*.{yml,yaml,json,md,sh}
+                required: false
+                type: string
+                default: ""
+            dotnet-project:
+                description: Path to the .NET project to format such as "src/Core", or a JSON list of them. Needs global-json-file
+                required: false
+                type: string
+                default: ""
+            unity-project:
+                description: Path to the Unity project that holds unity-format-folders such as "projects/UnityGame", or a JSON list of them
+                required: false
+                type: string
+                default: ""
+            unity-format-folders:
+                description: Space-separated list of folders in the Unity project whose C# is formatted, such as Assets/Project*. Needs global-json-file
+                required: false
+                type: string
+                default: ""
+            global-json-file:
+                description: The relative path to the global.json file to extract .NET version
+                required: false
+                type: string
+                default: ""
+        outputs:
+            committed:
+                description: Set to true when the format was committed, which starts the workflow again on the new commit
+                value: ${{ jobs.format.outputs.committed }}
+        secrets:
+            client-id:
+                description: GitHub App client ID for generating a token that pushes the commit
+                required: false
+            app-private-key:
+                description: GitHub App private key for generating a token that pushes the commit
+                required: false
+
+jobs:
+    format:
+        name: Format
+        uses: ./.github/workflows/format.yml
+        with:
+            runs-on: ${{ inputs.runs-on }}
+            files: ${{ inputs.files }}
+            dotnet-project: ${{ inputs.dotnet-project }}
+            unity-project: ${{ inputs.unity-project }}
+            unity-format-folders: ${{ inputs.unity-format-folders }}
+            global-json-file: ${{ inputs.global-json-file }}
+        secrets:
+            client-id: ${{ secrets.client-id }}
+            app-private-key: ${{ secrets.app-private-key }}
