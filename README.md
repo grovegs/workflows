@@ -290,7 +290,7 @@ The release workflows take a single path.
 **project-format.yml** - Format game project code
 
 - Inputs:
-  - `files` - File patterns to format using Prettier
+  - `files` - File patterns whose format is checked with Prettier
   - `dotnet-project` - Path to .NET project
   - `global-json-file` - Path to global.json
   - `agent-skills` - Directory to check for agent skills with a front matter that does not load, such as `.claude/skills`
@@ -343,7 +343,7 @@ The release workflows take a single path.
 **package-format.yml** - Format package code
 
 - Inputs:
-  - `files` - File patterns to format using Prettier
+  - `files` - File patterns whose format is checked with Prettier
   - `dotnet-project` - Path to .NET project
   - `global-json-file` - Path to global.json
   - `unity-package` - Path to a Unity package to check for missing and orphaned `.meta` files. Unity ignores files without a `.meta` in git packages
@@ -583,7 +583,7 @@ All workflows follow a consistent pattern:
 Keystore must be base64 encoded:
 
 ```bash
-base64 -i your-keystore.jks | pbcopy  # macOS
+base64 -i your-keystore.jks | pbcopy # macOS
 base64 -i your-keystore.jks          # Linux
 ```
 

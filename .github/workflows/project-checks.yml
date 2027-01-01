@@ -14,7 +14,7 @@ on:
                 type: string
                 default: ""
             files:
-                description: File patterns to format using Prettier such as **/*.{yml,yaml,json,md,sh}
+                description: File patterns whose format is checked with Prettier such as **/*.{yml,yaml,json,md,sh}
                 required: false
                 type: string
                 default: ""
