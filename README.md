@@ -46,7 +46,7 @@ on:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v2
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v3
     with:
       project-name: "My Game"
       godot-project: games/MyGame
@@ -89,7 +89,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v2
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v3
     with:
       project-name: My Game
       godot-project: games/MyGame
@@ -138,7 +138,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v2
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v3
     with:
       project-name: My Unity Game
       unity-project: projects/MainGame
@@ -187,7 +187,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/package-release.yml@v2
+    uses: grovegs/workflows/.github/workflows/package-release.yml@v3
     with:
       package-name: My Library
       dotnet-project: src/Core
@@ -221,7 +221,7 @@ permissions:
 
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/package-release.yml@v2
+    uses: grovegs/workflows/.github/workflows/package-release.yml@v3
     with:
       package-name: My Godot Plugin
       dotnet-project: src/Core
@@ -287,26 +287,31 @@ The release workflows take a single path.
 - Secrets:
   - `unity-email`, `unity-password`, `unity-license-key` - Unity license for the Unity tests, returned when they end
 
-**project-format.yml** - Format game project code
+**project-format.yml** - Format the code of a game project
 
+- Commits the result to the branch of the pull request. Call it before `project-checks.yml`, see [Code Formatting](#code-formatting)
 - Inputs:
   - `files` - File patterns to format using Prettier
-  - `dotnet-project` - Path to .NET project
-  - `global-json-file` - Path to global.json
-  - `agent-skills` - Directory to check for agent skills with a front matter that does not load, such as `.claude/skills`
-  - `unity-project`, `unity-package-skills` - Unity project and the directory that holds the skills copied from its packages, such as `.claude/skills`. With both, the copies are synced again and the check fails when they differ from what is checked in or come from a package version that is no longer installed
+  - `dotnet-project` - Path to .NET project or solution. Every project in the solution is formatted, tests included
+  - `unity-project` - Path to Unity project. Its own C# is formatted, which is every folder that matches `Assets/Project*`, and third-party code is left alone. It covers spacing, line endings and encoding by the `.editorconfig`, without a `.csproj`
+  - `global-json-file` - Path to global.json, needed for C#
+- Outputs:
+  - `committed` - Whether the format was committed, which starts the workflow again on the new commit
+- Secrets: `client-id`, `app-private-key` - GitHub App with write access to contents
 
-**project-checks.yml** - Format checks and tests for a game project in one call
+**project-checks.yml** - Checks and tests for a game project in one call
 
-- Calls `project-format.yml` and `project-tests.yml`, so a repository needs one caller with one trigger for both
+- Changes no file and does not look at the format. Call `project-format.yml` before it, see [Code Formatting](#code-formatting)
+- Calls `project-tests.yml`, so a repository needs one caller with one trigger for everything
 - Ends with a `Checks Passed` job that fails when any other job failed or was cancelled, and passes when they passed or were skipped. Require this one check in a branch ruleset: its name is the caller's job name followed by `/ Checks Passed`, the same in every repository that names its caller job alike, whichever tests it runs. The caller must run on every pull request, without a `paths` filter, or the required check never reports; use `test-paths` to skip tests
 - Inputs:
-  - `files`, `dotnet-project`, `agent-skills`, `unity-package-skills` - Passed to `project-format.yml`, together with `unity-project` for the package skills check
+  - `agent-skills` - Directory to check for agent skills with a front matter that does not load, such as `.claude/skills`
+  - `unity-project`, `unity-package-skills` - Unity project and the directory that holds the skills copied from its packages, such as `.claude/skills`. With both, the copies are synced again and the check fails when they differ from what is checked in or come from a package version that is no longer installed
   - `dotnet-test-project`, `godot-project`, `unity-project` and the `unity-*` options - Passed to `project-tests.yml`. Tests only run for the ones that are given
   - `global-json-file` - Path to global.json
-  - `runs-on` - Runner for the format checks
+  - `runs-on` - Runner for the checks
   - `tests-runs-on` - Runner for the tests. Empty uses `runs-on`
-  - `test-paths` - File patterns, one per line, such as `src/**`. On a pull request the tests run only when a changed file matches one. Format checks always run
+  - `test-paths` - File patterns, one per line, such as `src/**`. On a pull request the tests run only when a changed file matches one. The other checks always run
 - Secrets: the same as `project-tests.yml`
 
 ### Package Workflows
@@ -339,27 +344,32 @@ The release workflows take a single path.
   - `dotnet-test-project` - Path to .NET test project
   - `global-json-file` - Path to global.json
 
-**package-format.yml** - Format package code
+**package-format.yml** - Format the code of a package
 
+- Commits the result to the branch of the pull request. Call it before `package-checks.yml`, see [Code Formatting](#code-formatting)
 - Inputs:
   - `files` - File patterns to format using Prettier
-  - `dotnet-project` - Path to .NET project
-  - `global-json-file` - Path to global.json
-  - `unity-package` - Path to a Unity package to check for missing and orphaned `.meta` files. Unity ignores files without a `.meta` in git packages
+  - `dotnet-project` - Path to .NET project or solution. Every project in the solution is formatted, tests included
+  - `unity-package` - Path to the Unity package whose C# is formatted. It covers spacing, line endings and encoding by the `.editorconfig`, without a `.csproj`
+  - `global-json-file` - Path to global.json, needed for C#
+- Outputs:
+  - `committed` - Whether the format was committed, which starts the workflow again on the new commit
+- Secrets: `client-id`, `app-private-key` - GitHub App with write access to contents
+
+**package-checks.yml** - Checks and tests for a package in one call
+
+- Changes no file and does not look at the format. Call `package-format.yml` before it, see [Code Formatting](#code-formatting)
+- Calls `package-tests.yml` and `project-tests.yml`, so a repository needs one caller with one trigger for everything
 - Agent skills are always checked: every `SKILL.md` in the repository must have a front matter that loads. A repository without skills passes
-
-**package-checks.yml** - Format checks and tests for a package in one call
-
-- Calls `package-format.yml`, `package-tests.yml` and `project-tests.yml`, so a repository needs one caller with one trigger for all of them
 - Ends with a `Checks Passed` job that fails when any other job failed or was cancelled, and passes when they passed or were skipped. Require this one check in a branch ruleset: its name is the caller's job name followed by `/ Checks Passed`, the same in every repository that names its caller job alike, whichever tests it runs. The caller must run on every pull request, without a `paths` filter, or the required check never reports; use `test-paths` to skip tests
 - Inputs:
-  - `files`, `dotnet-project`, `unity-package` - Passed to `package-format.yml`
+  - `unity-package` - Path to a Unity package to check for missing and orphaned `.meta` files. Unity ignores files without a `.meta` in git packages
   - `dotnet-test-project` - .NET test project, passed to `package-tests.yml`
   - `godot-project`, `unity-project` and the `unity-*` options - Sandbox project that runs the engine tests, passed to `project-tests.yml`. Leave them out for a package that has none, such as a public package that must not use a Unity license
   - `global-json-file` - Path to global.json
-  - `runs-on` - Runner for the format checks and the .NET tests
+  - `runs-on` - Runner for the checks and the .NET tests
   - `tests-runs-on` - Runner for the Godot and Unity tests. Empty uses `runs-on`
-  - `test-paths` - File patterns, one per line, such as `src/**`. On a pull request the tests run only when a changed file matches one. Format checks always run
+  - `test-paths` - File patterns, one per line, such as `src/**`. On a pull request the tests run only when a changed file matches one. The other checks always run
 - Secrets: the same as `project-tests.yml`, only needed for Unity tests
 
 ```yaml
@@ -371,7 +381,7 @@ on:
 
 jobs:
   checks:
-    uses: grovegs/workflows/.github/workflows/package-checks.yml@v2
+    uses: grovegs/workflows/.github/workflows/package-checks.yml@v3
     with:
       files: "**/*.{json,md}"
       dotnet-project: .
@@ -412,7 +422,7 @@ on:
 
 jobs:
   delete-stale-branches:
-    uses: grovegs/workflows/.github/workflows/stale-branches.yml@v2
+    uses: grovegs/workflows/.github/workflows/stale-branches.yml@v3
     permissions:
       contents: write
       pull-requests: read
@@ -429,7 +439,7 @@ Disable specific platforms:
 ```yaml
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v2
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v3
     with:
       project-name: My Game
       godot-project: games/MyGame
@@ -447,7 +457,7 @@ Choose specific publishing targets:
 ```yaml
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/project-release.yml@v2
+    uses: grovegs/workflows/.github/workflows/project-release.yml@v3
     with:
       project-name: My Game
       godot-project: games/MyGame
@@ -466,7 +476,7 @@ jobs:
 ```yaml
 jobs:
   release:
-    uses: grovegs/workflows/.github/workflows/package-release.yml@v2
+    uses: grovegs/workflows/.github/workflows/package-release.yml@v3
     with:
       package-name: My SDK
       dotnet-project: src/Core
@@ -489,32 +499,56 @@ on:
 
 jobs:
   test:
-    uses: grovegs/workflows/.github/workflows/project-tests.yml@v2
+    uses: grovegs/workflows/.github/workflows/project-tests.yml@v3
     with:
       godot-project: games/MyGame
       dotnet-test-project: tests/MyGame.Tests
       global-json-file: global.json
 ```
 
-### Code Formatting on Push
+### Code Formatting
+
+Format first, then check. `package-format.yml`, or `project-format.yml` for a game, commits the result as `style: format code`, and the workflow runs again on the new commit, so the checks are left to that run:
 
 ```yaml
-name: Format
+name: ✅ Checks
 
 on:
-  push:
-    branches: [main, develop]
+  pull_request:
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   format:
-    uses: grovegs/workflows/.github/workflows/project-format.yml@v2
+    name: Format Package
+    uses: grovegs/workflows/.github/workflows/package-format.yml@v3
     with:
+      files: "**/*.{json,md}"
       dotnet-project: src/MyProject
+      unity-package: src/MyProject.Unity/Packages/com.example.myproject
+      global-json-file: global.json
+    secrets:
+      client-id: ${{ secrets.CLIENT_ID }}
+      app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
+
+  checks:
+    name: Check Package
+    needs: format
+    if: needs.format.outputs.committed != 'true'
+    uses: grovegs/workflows/.github/workflows/package-checks.yml@v3
+    with:
+      dotnet-test-project: tests/MyProject.Tests
       global-json-file: global.json
 ```
+
+Require `Format Package / Format Code` and `Check Package / Checks Passed` in a branch ruleset, or the same two with `Project` for a game.
+
+It cannot commit to a pull request from a fork or without the secrets, and fails there when a file is not formatted. On a push it only warns. Files in `.github/workflows` need the `workflows` permission of the GitHub App.
 
 ## Configuration Files
 
@@ -582,7 +616,7 @@ All workflows follow a consistent pattern:
 Keystore must be base64 encoded:
 
 ```bash
-base64 -i your-keystore.jks | pbcopy  # macOS
+base64 -i your-keystore.jks | pbcopy # macOS
 base64 -i your-keystore.jks          # Linux
 ```
 

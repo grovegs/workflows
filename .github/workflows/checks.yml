@@ -1,4 +1,4 @@
-name: 🎨 Format Code
+name: ✅ Checks
 
 on:
     push:
@@ -27,12 +27,12 @@ jobs:
               with:
                   global-json-file: sandbox/ConsoleApplication/global.json
 
-            - name: 🎨 Format .NET ConsoleApplication
+            - name: 🔎 Check .NET ConsoleApplication Format
               uses: grovegs/actions/.github/actions/format-dotnet@v1
               with:
                   project: sandbox/ConsoleApplication
 
-            - name: 🎨 Format .NET GodotApplication
+            - name: 🔎 Check .NET GodotApplication Format
               uses: grovegs/actions/.github/actions/format-dotnet@v1
               with:
                   project: sandbox/GodotApplication
@@ -45,20 +45,23 @@ jobs:
             - name: 📂 Checkout Code
               uses: actions/checkout@v7
 
-            - name: 🎨 Format YAML Files
+            - name: 🔎 Check YAML Files Format
               uses: grovegs/actions/.github/actions/format-files@v1
               with:
                   files: "**/*.{yml,yaml}"
                   ignore-path: ".gitignore"
+                  write: false
 
-            - name: 🎨 Format JSON Files
+            - name: 🔎 Check JSON Files Format
               uses: grovegs/actions/.github/actions/format-files@v1
               with:
                   files: "**/*.json"
                   ignore-path: ".gitignore"
+                  write: false
 
-            - name: 🎨 Format Markdown Files
+            - name: 🔎 Check Markdown Files Format
               uses: grovegs/actions/.github/actions/format-files@v1
               with:
                   files: "**/*.md"
                   ignore-path: ".gitignore"
+                  write: false

@@ -4,22 +4,12 @@ on:
     workflow_call:
         inputs:
             runs-on:
-                description: The type of runner for the format checks and the .NET tests (ubuntu-latest, macos-latest, or self-hosted label)
+                description: The type of runner for the checks and the .NET tests (ubuntu-latest, macos-latest, or self-hosted label)
                 required: false
                 type: string
                 default: "ubuntu-latest"
             tests-runs-on:
                 description: The type of runner for the Godot and Unity tests. Empty uses runs-on
-                required: false
-                type: string
-                default: ""
-            files:
-                description: File patterns to format using Prettier such as **/*.{yml,yaml,json,md,sh}
-                required: false
-                type: string
-                default: ""
-            dotnet-project:
-                description: Path to the .NET project directory to format, containing csproj, sln, or slnx file, or a JSON list of them
                 required: false
                 type: string
                 default: ""
@@ -141,15 +131,36 @@ jobs:
 
                   echo "tests=${TESTS}" >> "${GITHUB_OUTPUT}"
 
-    format:
-        name: Format
-        uses: ./.github/workflows/package-format.yml
-        with:
-            runs-on: ${{ inputs.runs-on }}
-            files: ${{ inputs.files }}
-            dotnet-project: ${{ inputs.dotnet-project }}
-            global-json-file: ${{ inputs.global-json-file }}
-            unity-package: ${{ inputs.unity-package }}
+    check-unity-meta-files:
+        name: Check Unity Meta Files
+        if: inputs.unity-package != ''
+        runs-on: ${{ inputs.runs-on }}
+        strategy:
+            fail-fast: false
+            matrix:
+                package: ${{ fromJSON(startsWith(inputs.unity-package, '[') && inputs.unity-package || format('["{0}"]', inputs.unity-package)) }}
+
+        steps:
+            - name: 📂 Checkout Code
+              uses: actions/checkout@v7
+
+            - name: 🔎 Check Unity Meta Files
+              uses: grovegs/actions/.github/actions/check-unity-meta-files@v1
+              with:
+                  package: ${{ matrix.package }}
+
+    check-agent-skills:
+        name: Check Agent Skills
+        runs-on: ${{ inputs.runs-on }}
+
+        steps:
+            - name: 📂 Checkout Code
+              uses: actions/checkout@v7
+
+            - name: 🔎 Check Agent Skills
+              uses: grovegs/actions/.github/actions/check-agent-skills@v1
+              with:
+                  path: .
 
     test-package:
         name: Test Package
@@ -185,7 +196,14 @@ jobs:
 
     checks-passed:
         name: Checks Passed
-        needs: [find-changes, format, test-package, test-project]
+        needs:
+            [
+                find-changes,
+                check-unity-meta-files,
+                check-agent-skills,
+                test-package,
+                test-project,
+            ]
         if: always()
         runs-on: ${{ inputs.runs-on }}
 

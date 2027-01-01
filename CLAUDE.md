@@ -29,8 +29,8 @@ Unified workflows for both Godot and Unity game projects:
 
 - **Release**: `project-release.yml` - Builds Android/iOS releases, publishes to Firebase/GitHub/TestFlight/Google Play
 - **Testing**: `project-tests.yml` - Runs .NET unit tests and engine-specific tests
-- **Formatting**: `project-format.yml` - Formats C# code and project files
-- **Checks**: `project-checks.yml` - Calls the format and test workflows from one caller
+- **Formatting**: `project-format.yml` - Formats a pull request and commits the result to its branch. Callers run it before the checks
+- **Checks**: `project-checks.yml` - Runs the checks and the test workflows. Never formats
 
 Each path input takes one project, or a JSON list such as `'["tests/A.Tests", "tests/B.Tests"]'` that runs one job for each:
 
@@ -48,12 +48,12 @@ Key requirements:
 
 - **Release**: `package-release.yml` - Builds .NET, Godot and Unity packages, publishes to GitHub Packages, nuget.org and GitHub releases
 - **Testing**: `package-tests.yml` - Runs .NET unit tests
-- **Formatting**: `package-format.yml` - Formats C# code for .NET and Godot projects
-- **Checks**: `package-checks.yml` - Calls the format and test workflows from one caller
+- **Formatting**: `package-format.yml` - Formats a pull request and commits the result to its branch. Callers run it before the checks
+- **Checks**: `package-checks.yml` - Runs the checks and the test workflows. Never formats
 
 Each workflow handles a single package:
 
-- `dotnet-project` - .NET project path to build, format or package
+- `dotnet-project` - .NET project path to build or package
 - `godot-addon` - Godot addon path to package
 - `unity-package` - Unity package path to package
 
@@ -250,7 +250,7 @@ files=(*.txt)
 shopt -u nullglob
 
 # ✅ CORRECT - Use find with explicit handling
-files=$(find . -maxdepth 1 -name "*.txt" 2>/dev/null | tr '\n' ' ' || echo "")
+files=$(find . -maxdepth 1 -name "*.txt" 2> /dev/null | tr '\n' ' ' || echo "")
 files=$(echo "${files}" | sed 's/[[:space:]]*$//')
 ```
 
@@ -280,7 +280,6 @@ echo "${#ITEMS[@]}"
 
 ```bash
 RESULT=$(command)
-RESULT=`command`  # older style, but works
 ```
 
 #### ✅ Parameter expansion - SAFE to use
@@ -290,7 +289,7 @@ ${VAR:-default}
 ${VAR#pattern}
 ${VAR%pattern}
 ${VAR/pattern/replacement}
-${VAR/#pattern/replacement}  # Replace at beginning
+${VAR/#pattern/replacement} # Replace at beginning
 ```
 
 #### ✅ Process substitution - SAFE to use
@@ -427,7 +426,7 @@ done
 FILE_SIZE=$(stat -c%s "${FILE}")
 
 # ✅ CORRECT - Cross-platform
-FILE_SIZE=$(stat -f%z "${FILE}" 2>/dev/null || stat -c%s "${FILE}" 2>/dev/null || echo "unknown")
+FILE_SIZE=$(stat -f%z "${FILE}" 2> /dev/null || stat -c%s "${FILE}" 2> /dev/null || echo "unknown")
 ```
 
 #### Date Commands
