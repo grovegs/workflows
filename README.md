@@ -1,6 +1,6 @@
 # Workflows
 
-Reusable GitHub Actions workflows to check and release Unity, Godot and .NET projects.
+Check and release Unity, Godot and .NET projects with a few lines: reusable GitHub Actions workflows.
 
 [![Tests](https://github.com/grovegs/workflows/actions/workflows/tests.yml/badge.svg)](https://github.com/grovegs/workflows/actions/workflows/tests.yml)
 [![Latest Release](https://img.shields.io/github/v/release/grovegs/workflows)](https://github.com/grovegs/workflows/releases/latest)
